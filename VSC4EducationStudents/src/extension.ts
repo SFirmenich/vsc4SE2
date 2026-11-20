@@ -25,6 +25,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 	const agentEvidenceService = new AgentEvidenceService(activityService);
 
 	context.subscriptions.push(
+		vscode.window.registerTreeDataProvider('learningActivity.studentActions', {
+			getTreeItem: (item: vscode.TreeItem) => item,
+			getChildren: () => []
+		}),
 		registerLoadFromZipCommand(loader, activityService),
 		registerLoadFromUrlCommand(zipService, loader, activityService),
 		registerOpenPanelCommand(activityService),

@@ -24,6 +24,29 @@
   ],
   "main": "./dist/extension.js",
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "vsc4education-student",
+          "title": "VSCode4Education",
+          "icon": "resources/VSC4EducationStudentIcon.png"
+        }
+      ]
+    },
+    "views": {
+      "vsc4education-student": [
+        {
+          "id": "learningActivity.studentActions",
+          "name": "%view.studentActions%"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "learningActivity.studentActions",
+        "contents": "%view.studentActions.welcome%"
+      }
+    ],
     "commands": [
       {
         "command": "learningActivity.loadFromZip",
