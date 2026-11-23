@@ -8,6 +8,8 @@ import { registerLoadFromZipCommand } from './commands/loadFromZipCommand';
 import { registerOpenPanelCommand } from './commands/openPanelCommand';
 import { registerStudentCommand } from './commands/registerStudentCommand';
 import { registerStartTaskCommand } from './commands/startTaskCommand';
+import { ActivityFolderService } from './services/ActivityFolderService';
+import { runCommand } from './commands/commandUtils';
 import { ActivityLoader } from './services/ActivityLoader';
 import { AgentInstructionsGuardService } from './services/AgentInstructionsGuardService';
 import { AgentEvidenceService } from './services/AgentEvidenceService';
@@ -22,6 +24,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 	const loader = new ActivityLoader(zipService);
 	const profileService = new StudentProfileService(context.workspaceState);
 	const activityService = new LearningActivityService(profileService);
+	const folderService = new ActivityFolderService(context.globalState, activityService);
 	const agentEvidenceService = new AgentEvidenceService(activityService);
 
 	context.subscriptions.push(
@@ -29,8 +32,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 			getTreeItem: (item: vscode.TreeItem) => item,
 			getChildren: () => []
 		}),
-		registerLoadFromZipCommand(loader, activityService),
-		registerLoadFromUrlCommand(zipService, loader, activityService),
+		registerLoadFromZipCommand(loader, folderService),
+		registerLoadFromUrlCommand(zipService, loader, folderService),
 		registerOpenPanelCommand(activityService),
 		registerStudentCommand(activityService),
 		registerStartTaskCommand(activityService),
@@ -66,6 +69,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 			}
 		})
 	);
+	// Commands from this extension wait for activate() to finish. Resume afterwards.
+	const resumeTimer = setTimeout(() => {
+		void runCommand(() => folderService.resume());
+	}, 0);
+	context.subscriptions.push({ dispose: () => clearTimeout(resumeTimer) });
 }
 
 export function deactivate() {}

@@ -4,8 +4,8 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 
 import { t } from '../i18n';
+import { ActivityFolderService } from '../services/ActivityFolderService';
 import { ActivityLoader } from '../services/ActivityLoader';
-import { LearningActivityService } from '../services/LearningActivityService';
 import { ZipService } from '../services/ZipService';
 import { runCommand } from './commandUtils';
 import { loadSelectedZip } from './loadFromZipCommand';
@@ -15,7 +15,7 @@ export const LOAD_FROM_URL_COMMAND = 'learningActivity.loadFromUrl';
 export function registerLoadFromUrlCommand(
 	zipService: ZipService,
 	loader: ActivityLoader,
-	activityService: LearningActivityService
+	folderService: ActivityFolderService
 ): vscode.Disposable {
 	return vscode.commands.registerCommand(LOAD_FROM_URL_COMMAND, () => runCommand(async () => {
 		const url = await vscode.window.showInputBox({
@@ -47,7 +47,7 @@ export function registerLoadFromUrlCommand(
 				},
 				() => zipService.download(url, zipPath)
 			);
-			await loadSelectedZip(zipPath, loader, activityService);
+			await loadSelectedZip(zipPath, loader, folderService);
 		} finally {
 			await fs.rm(temporaryDirectory, { recursive: true, force: true });
 		}

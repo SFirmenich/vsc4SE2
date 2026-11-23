@@ -3,15 +3,14 @@ import * as vscode from 'vscode';
 
 import { t } from '../i18n';
 import { ActivityLoader } from '../services/ActivityLoader';
-import { LearningActivityService } from '../services/LearningActivityService';
-import { StudentPanel } from '../webview/StudentPanel';
+import { ActivityFolderService } from '../services/ActivityFolderService';
 import { runCommand } from './commandUtils';
 
 export const LOAD_FROM_ZIP_COMMAND = 'learningActivity.loadFromZip';
 
 export function registerLoadFromZipCommand(
 	loader: ActivityLoader,
-	activityService: LearningActivityService
+	folderService: ActivityFolderService
 ): vscode.Disposable {
 	return vscode.commands.registerCommand(LOAD_FROM_ZIP_COMMAND, () => runCommand(async () => {
 		const selected = await vscode.window.showOpenDialog({
@@ -24,14 +23,14 @@ export function registerLoadFromZipCommand(
 		if (!selected?.[0]) {
 			return;
 		}
-		await loadSelectedZip(selected[0].fsPath, loader, activityService);
+		await loadSelectedZip(selected[0].fsPath, loader, folderService);
 	}));
 }
 
 export async function loadSelectedZip(
 	zipPath: string,
 	loader: ActivityLoader,
-	activityService: LearningActivityService
+	folderService: ActivityFolderService
 ): Promise<void> {
 	const destination = await vscode.window.showOpenDialog({
 		canSelectFiles: false,
@@ -68,33 +67,19 @@ export async function loadSelectedZip(
 			configuration.get<boolean>('enableGitIntegration', true)
 		)
 	);
-	activityService.setRoot(loaded.root);
-	const alreadyInWorkspace = vscode.workspace.workspaceFolders?.some(
-		folder => folder.uri.fsPath === loaded.root
-	);
-	if (!alreadyInWorkspace) {
-		vscode.workspace.updateWorkspaceFolders(
-			vscode.workspace.workspaceFolders?.length ?? 0,
-			0,
-			{ uri: vscode.Uri.file(loaded.root), name: loaded.manifest.title }
-		);
-	}
 	if (!loaded.gitAvailable && configuration.get<boolean>('enableGitIntegration', true)) {
-		await vscode.window.showWarningMessage(
+		void vscode.window.showWarningMessage(
 			t('Git is not available. The activity will continue without Git integration.')
 		);
 	} else if (loaded.repositoryMode === 'created') {
-		await vscode.window.showInformationMessage(
+		void vscode.window.showInformationMessage(
 			t('A new Git repository was initialized for the activity.')
 		);
 	} else if (loaded.repositoryMode === 'existing') {
-		await vscode.window.showInformationMessage(
+		void vscode.window.showInformationMessage(
 			t('The existing Git repository was reused and its history was preserved.')
 		);
 	}
-	await vscode.window.showInformationMessage(t('Activity loaded: {0}', loaded.manifest.title));
-	await vscode.commands.executeCommand('learningActivity.registerStudent');
-	if (configuration.get<boolean>('autoOpenPanelAfterLoad', true)) {
-		StudentPanel.show(activityService);
-	}
+	void vscode.window.showInformationMessage(t('Activity loaded: {0}', loaded.manifest.title));
+	await folderService.open(loaded.root);
 }

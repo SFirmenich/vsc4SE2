@@ -42,7 +42,7 @@ export function registerStudentCommand(
 			firstName,
 			lastName
 		});
-		await vscode.window.showInformationMessage(
+		void vscode.window.showInformationMessage(
 			t('Active student: {0} ({1})', profile.displayName, profile.studentId)
 		);
 	}));
