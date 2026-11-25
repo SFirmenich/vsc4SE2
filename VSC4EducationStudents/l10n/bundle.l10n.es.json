@@ -55,5 +55,10 @@
   "Save all and continue": "Guardar todo y continuar",
   "Cancel": "Cancelar",
   "You have unsaved files in this activity. Save them before closing the session?": "Tienes archivos sin guardar en esta actividad. Deseas guardarlos antes de cerrar la sesion?",
-  "All your work is saved. You can safely close VS Code now.": "Todo tu trabajo esta guardado. Ya puedes cerrar VS Code con tranquilidad."
+  "All your work is saved. You can safely close VS Code now.": "Todo tu trabajo esta guardado. Ya puedes cerrar VS Code con tranquilidad.",
+  "Open existing activity": "Abrir actividad existente",
+  "Select an existing activity folder": "Selecciona la carpeta de una actividad existente",
+  "The selected folder does not contain an imported activity. Select the folder containing .vsc4education.": "La carpeta seleccionada no contiene una actividad importada. Selecciona la carpeta que contiene .vsc4education.",
+  "The activity manifest cannot be read or contains invalid JSON.": "No se puede leer el manifiesto de la actividad o contiene JSON inválido.",
+  "The activity manifest is invalid: id, title and tasks are required.": "El manifiesto de la actividad no es válido: requiere id, title y tasks."
 }

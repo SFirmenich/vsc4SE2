@@ -5,6 +5,7 @@ import { registerExportSubmissionCommand } from './commands/exportSubmissionComm
 import { registerFinishTaskCommand } from './commands/finishTaskCommand';
 import { registerLoadFromUrlCommand } from './commands/loadFromUrlCommand';
 import { registerLoadFromZipCommand } from './commands/loadFromZipCommand';
+import { registerOpenExistingActivityCommand } from './commands/openExistingActivityCommand';
 import { registerOpenPanelCommand } from './commands/openPanelCommand';
 import { registerStudentCommand } from './commands/registerStudentCommand';
 import { registerStartTaskCommand } from './commands/startTaskCommand';
@@ -35,6 +36,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 		registerLoadFromZipCommand(loader, folderService),
 		registerLoadFromUrlCommand(zipService, loader, folderService),
 		registerOpenPanelCommand(activityService),
+		registerOpenExistingActivityCommand(folderService),
 		registerStudentCommand(activityService),
 		registerStartTaskCommand(activityService),
 		registerFinishTaskCommand(activityService),
