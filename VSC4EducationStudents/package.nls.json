@@ -1,6 +1,6 @@
 {
   "view.studentActions": "Student",
-  "view.studentActions.welcome": "Open your student panel or load an activity to get started.\n[Open Student Panel](command:learningActivity.openPanel)\n[Load Activity from ZIP](command:learningActivity.loadFromZip)\n[Load Activity from URL](command:learningActivity.loadFromUrl)\n[Open existing activity](command:learningActivity.openExistingActivity)",
+  "view.studentActions.welcome": "Open your student panel or load an activity to get started.\n[Open Student Panel](command:learningActivity.openPanel)\n[Load Activity from ZIP](command:learningActivity.loadFromZip)\n[Load Activity from URL](command:learningActivity.loadFromUrl)\n[Open existing activity](command:learningActivity.openExistingActivity)\n[Available activities](command:learningActivity.showActivities)",
   "extension.displayName": "VSC4SE2 - Student",
   "extension.description": "Load programming activities, track student work, manage Git evidence, and generate local AI-agent context.",
   "command.loadFromZip": "Learning Activity: Load Activity from ZIP",
@@ -17,5 +17,6 @@
   "configuration.enableGitIntegration": "Initializes and manages a local Git repository for the activity.",
   "configuration.trackTextChanges": "Records text-change metadata without storing file content.",
   "configuration.trackTerminalOpen": "Records integrated terminal openings.",
-  "command.openExistingActivity": "Learning Activity: Open existing activity"
+  "command.openExistingActivity": "Learning Activity: Open existing activity",
+  "command.showActivities": "Learning Activity: Available activities"
 }

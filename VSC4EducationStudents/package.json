@@ -21,7 +21,8 @@
     "onCommand:learningActivity.exportSubmission",
     "onCommand:learningActivity.closeSession",
     "onStartupFinished",
-    "onCommand:learningActivity.openExistingActivity"
+    "onCommand:learningActivity.openExistingActivity",
+    "onCommand:learningActivity.showActivities"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -84,6 +85,10 @@
       {
         "command": "learningActivity.openExistingActivity",
         "title": "%command.openExistingActivity%"
+      },
+      {
+        "command": "learningActivity.showActivities",
+        "title": "%command.showActivities%"
       }
     ],
     "configuration": {

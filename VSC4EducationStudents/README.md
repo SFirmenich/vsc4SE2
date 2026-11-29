@@ -148,3 +148,22 @@ Specialized documentation:
 - [Activity format](../docs/activity-format.md)
 - [Events and evidence](../docs/events.md)
 - [Security and limitations](../docs/security-limitations.md)
+
+
+## Available activities in code-server
+
+When code-server opens `/home/coder/project` as its single folder, the extension
+opens an **Available activities** tab. It recursively discovers imported activities
+by `.vsc4education/activity-manifest.json`, displaying their titles and relative
+paths. Selecting a result uses the same validation and opening flow as **Open
+existing activity**, without extracting or downloading it again.
+
+Use **Refresh** to rescan, or **Load ZIP** / **Load from URL** to import another
+activity. The tab reports empty results, unreadable entries and search errors.
+Git, dependency and metadata directories are skipped, and symbolic links are not
+followed. Closing the tab cancels its current scan. The extension does not modify
+activities while discovering them.
+
+The tab does not open automatically inside an individual activity. It can be
+reopened using **Learning Activity: Available activities** from the command palette
+or the corresponding button in the Student sidebar.

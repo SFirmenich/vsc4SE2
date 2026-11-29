@@ -46,6 +46,7 @@ export class ActivityFolderService {
 		if (!root || !this.isCurrentFolder(root)) {
 			return;
 		}
+		//agrega exclusiones de carpetas solicitadas
 		await this.hideActivityMetadata();
 		const key = this.key(root);
 		const pending = this.storage.get<PendingActivityOpen>(key);

@@ -19,6 +19,8 @@ import { LearningActivityService } from './services/LearningActivityService';
 import { TrackingService } from './services/TrackingService';
 import { StudentProfileService } from './services/StudentProfileService';
 import { ZipService } from './services/ZipService';
+import { isActivityHome } from './services/ActivityDiscoveryService';
+import { ActivitiesPanel } from './webview/ActivitiesPanel';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
 	const zipService = new ZipService();
@@ -26,9 +28,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 	const profileService = new StudentProfileService(context.workspaceState);
 	const activityService = new LearningActivityService(profileService);
 	const folderService = new ActivityFolderService(context.globalState, activityService);
+	const activitiesPanel = new ActivitiesPanel(folderService);
 	const agentEvidenceService = new AgentEvidenceService(activityService);
 
 	context.subscriptions.push(
+		activitiesPanel,
+		vscode.commands.registerCommand('learningActivity.showActivities', () => activitiesPanel.show()),
 		vscode.window.registerTreeDataProvider('learningActivity.studentActions', {
 			getTreeItem: (item: vscode.TreeItem) => item,
 			getChildren: () => []
@@ -73,7 +78,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 	);
 	// Commands from this extension wait for activate() to finish. Resume afterwards.
 	const resumeTimer = setTimeout(() => {
-		void runCommand(() => folderService.resume());
+		void runCommand(async () => {
+			const folders = vscode.workspace.workspaceFolders;
+			if (!vscode.workspace.workspaceFile && folders?.length === 1 && isActivityHome(folders[0].uri.fsPath)) {
+				activitiesPanel.show();
+			} else {
+				await folderService.resume();
+			}
+		});
 	}, 0);
 	context.subscriptions.push({ dispose: () => clearTimeout(resumeTimer) });
 }

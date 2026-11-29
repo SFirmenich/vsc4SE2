@@ -60,5 +60,14 @@
   "Select an existing activity folder": "Selecciona la carpeta de una actividad existente",
   "The selected folder does not contain an imported activity. Select the folder containing .vsc4education.": "La carpeta seleccionada no contiene una actividad importada. Selecciona la carpeta que contiene .vsc4education.",
   "The activity manifest cannot be read or contains invalid JSON.": "No se puede leer el manifiesto de la actividad o contiene JSON inválido.",
-  "The activity manifest is invalid: id, title and tasks are required.": "El manifiesto de la actividad no es válido: requiere id, title y tasks."
+  "The activity manifest is invalid: id, title and tasks are required.": "El manifiesto de la actividad no es válido: requiere id, title y tasks.",
+  "Available activities": "Actividades disponibles",
+  "Open activity": "Abrir actividad",
+  "Refresh": "Actualizar",
+  "Searching for activities...": "Buscando actividades...",
+  "{0} activities found.": "{0} actividades encontradas.",
+  "No activities found": "No se encontraron actividades",
+  "Load an activity from ZIP or URL to get started.": "Carga una actividad desde ZIP o URL para comenzar.",
+  "Could not search for activities. Check the directory and try again.": "No se pudieron buscar las actividades. Comprueba el directorio e intenta nuevamente.",
+  "Skipped {0} unreadable or invalid entries.": "Se omitieron {0} entradas no legibles o no válidas."
 }

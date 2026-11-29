@@ -1,6 +1,6 @@
 {
   "view.studentActions": "Estudiante",
-  "view.studentActions.welcome": "Abre el panel del estudiante o carga una actividad para comenzar.\n[Abrir panel del estudiante](command:learningActivity.openPanel)\n[Cargar actividad desde ZIP](command:learningActivity.loadFromZip)\n[Cargar actividad desde URL](command:learningActivity.loadFromUrl)\n[Abrir actividad existente](command:learningActivity.openExistingActivity)",
+  "view.studentActions.welcome": "Abre el panel del estudiante o carga una actividad para comenzar.\n[Abrir panel del estudiante](command:learningActivity.openPanel)\n[Cargar actividad desde ZIP](command:learningActivity.loadFromZip)\n[Cargar actividad desde URL](command:learningActivity.loadFromUrl)\n[Abrir actividad existente](command:learningActivity.openExistingActivity)\n[Actividades disponibles](command:learningActivity.showActivities)",
   "extension.displayName": "VSC4SE2 - Estudiante",
   "extension.description": "Carga actividades de programación, registra el trabajo del estudiante, gestiona evidencia Git y genera contexto local para agentes de IA.",
   "command.loadFromZip": "Learning Activity: Cargar actividad desde ZIP",
@@ -17,5 +17,6 @@
   "configuration.enableGitIntegration": "Inicializa y gestiona un repositorio Git local para la actividad.",
   "configuration.trackTextChanges": "Registra metadatos de cambios de texto sin guardar su contenido.",
   "configuration.trackTerminalOpen": "Registra la apertura de terminales integrados.",
-  "command.openExistingActivity": "Learning Activity: Abrir actividad existente"
+  "command.openExistingActivity": "Learning Activity: Abrir actividad existente",
+  "command.showActivities": "Learning Activity: Actividades disponibles"
 }
