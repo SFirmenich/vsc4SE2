@@ -103,7 +103,29 @@ def submission_zip(with_git=False, with_agent=True, invalid_jsonl=False, student
     return zip_upload("submission.zip", entries)
 
 
-def review_submission_zip(tampered=False):
+def terminal_command_events():
+    # Shape produced by the Student extension from version 0.0.11.
+    command = {"executionId": "exec-1", "terminal": "zsh", "commandLine": "python3 ./src/main.py", "commandLineConfidence": "high"}
+    return [
+        {"timestamp": "2026-06-11T10:06:00Z", "event": "terminal_shell_integration_activated", "taskId": "encapsulation", "data": {"terminal": "zsh"}},
+        {"timestamp": "2026-06-11T10:07:00Z", "event": "terminal_command_started", "taskId": "encapsulation", "data": {**command, "cwd": "."}},
+        {
+            "timestamp": "2026-06-11T10:07:02Z",
+            "event": "terminal_command_finished",
+            "taskId": "encapsulation",
+            "data": {
+                **command,
+                "exitCode": 1,
+                "durationMs": 2000,
+                "outputTail": 'Traceback (most recent call last):\n  File "./src/main.py", line 3\nZeroDivisionError: division by zero',
+                "outputTailLines": 3,
+                "outputTailTruncated": False,
+            },
+        },
+    ]
+
+
+def review_submission_zip(tampered=False, with_terminal=False):
     events = hashed_events(
         [
             {"timestamp": "2026-06-11T10:00:00Z", "event": "task_started", "taskId": "encapsulation"},
@@ -114,6 +136,7 @@ def review_submission_zip(tampered=False):
                 "data": {"file": "src/Animal.ts", "changeCount": 2, "lines": [{"start": 1, "end": 3}]},
             },
             {"timestamp": "2026-06-11T10:05:00Z", "event": "file_saved", "taskId": "encapsulation", "data": {"file": "src/Animal.ts"}},
+            *(terminal_command_events() if with_terminal else []),
             {"timestamp": "2026-06-11T10:10:00Z", "event": "task_finished", "taskId": "encapsulation"},
             {"timestamp": "2026-06-11T10:11:00Z", "event": "submission_exported"},
         ]
@@ -457,6 +480,24 @@ class ImportServicesTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["integrity"]["status"], "invalid")
+
+    def test_submission_review_keeps_terminal_command_events(self):
+        activity_version = ActivityZipImportService().import_zip(activity_zip())
+        baseline = SubmissionZipImportService().import_zip(review_submission_zip(), activity_version)
+        submission = SubmissionZipImportService().import_zip(review_submission_zip(with_terminal=True), activity_version)
+
+        counts = {summary.event_type: summary.count for summary in submission.event_summaries.all()}
+        self.assertEqual(counts["terminal_command_started"], 1)
+        self.assertEqual(counts["terminal_command_finished"], 1)
+
+        data = Client().get(f"/api/submissions/{submission.id}/review/").json()
+        baseline_data = Client().get(f"/api/submissions/{baseline.id}/review/").json()
+        self.assertEqual(data["integrity"]["status"], "valid")
+        self.assertEqual(data["summary"]["filesModified"], baseline_data["summary"]["filesModified"])
+        finished = next(event for event in data["events"] if event["event"] == "terminal_command_finished")
+        self.assertEqual(finished["data"]["exitCode"], 1)
+        self.assertIn("ZeroDivisionError", finished["data"]["outputTail"])
+        self.assertEqual(Client().get(f"/api/submissions/{submission.id}/review-v2/").status_code, 200)
 
     def test_activity_review_dashboard_aggregates_submission_reviews(self):
         activity_version = ActivityZipImportService().import_zip(activity_zip())

@@ -48,6 +48,9 @@ event-based metrics.
 - `file_created`
 - `file_deleted`
 - `terminal_opened`
+- `terminal_shell_integration_activated` (Student 0.0.11 and later)
+- `terminal_command_started` (Student 0.0.11 and later)
+- `terminal_command_finished` (Student 0.0.11 and later)
 - `heartbeat`
 - `submission_exported`
 - `event_server_receipt`
@@ -57,6 +60,62 @@ event-based metrics.
 Before export, `submission_exported` is appended to the log and then the final
 Git checkpoint is created. Automatic tracking and heartbeat events are paused
 while the ZIP is being created.
+
+## Terminal Commands
+
+From Student 0.0.11, the student extension records the commands run in VS Code
+integrated terminals through the VS Code shell integration API, while the
+`learningActivity.trackTerminalCommands` setting is enabled (the default).
+`terminal_opened` keeps its previous meaning and data (`name` only).
+
+- `terminal_shell_integration_activated` is recorded once per terminal when shell
+  integration becomes active. A `terminal_opened` event without it means that
+  the commands of that terminal could not be observed.
+- `terminal_command_started` and `terminal_command_finished` share an
+  `executionId`.
+
+```json
+{
+  "event": "terminal_command_finished",
+  "data": {
+    "executionId": "uuid",
+    "terminal": "zsh",
+    "commandLine": "python3 ./src/main.py",
+    "commandLineConfidence": "high",
+    "exitCode": 1,
+    "durationMs": 2140,
+    "outputTail": "Traceback (most recent call last):\n  File \"./src/main.py\", line 3, in <module>\nZeroDivisionError: division by zero",
+    "outputTailLines": 3,
+    "outputTailTruncated": false
+  }
+}
+```
+
+| Field | Events | Meaning |
+| --- | --- | --- |
+| `executionId` | started, finished | Links the start and the end of one command. |
+| `terminal` | all three | Terminal name. |
+| `commandLine` | started, finished | Command line as reported by the shell, at most 500 characters. |
+| `commandLineConfidence` | started, finished | `high` when the shell reported the command line, `medium` or `low` when VS Code read it from the terminal buffer. |
+| `commandLineTruncated` | started, finished | Present and `true` when the command line was cut. |
+| `cwd` | started | Working directory relative to the workspace (`.` for the root). |
+| `cwdOutsideWorkspace` | started | Present and `true` when the command ran outside the workspace; the path is not recorded. |
+| `exitCode` | finished | Exit code reported by the shell, or `null` when unknown (for example, interrupted). |
+| `durationMs` | finished | Time between start and end. |
+| `outputTail`, `outputTailLines`, `outputTailTruncated` | finished | Only when `exitCode` is not `0`: the last 20 lines (at most 2,000 characters) of the command's output, and whether earlier output was dropped. |
+
+Before storing a command line or an output tail, the extension removes terminal
+escape sequences, replaces the workspace path with `.` and the home directory
+with `~`, and masks common secrets (password, token and API-key assignments and
+flags, credentials in URLs, `Authorization` headers and well-known token
+formats). Masking is best-effort. The output of commands that exit with `0` is
+never stored.
+
+Commands are not observable in terminals without shell integration (for
+example `cmd.exe`, or when `terminal.integrated.shellIntegration.enabled` is
+off), in terminals outside VS Code, or when another extension runs a program
+without a terminal. Input typed into a running program, such as an interactive
+Python session, is not recorded command by command.
 
 ## Repository Event Receipts
 

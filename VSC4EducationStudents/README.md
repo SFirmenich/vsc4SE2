@@ -29,11 +29,19 @@ and export a final submission for review.
 ## Recorded Information
 
 The extension may record local activity progress, such as started and completed
-tasks, file-change metadata, integrated terminal usage, and Git checkpoints when
-enabled.
+tasks, file-change metadata (never the edited text), integrated terminal openings,
+and Git checkpoints when enabled.
 
-This information is included in the exported submission so the teacher can review
-both the final work and the learning process.
+In integrated terminals with shell integration, it also records each command you
+run: the command line, the working directory, the exit code and the duration.
+When a command fails, it also records the last 20 lines of its output. Workspace
+and home paths are shortened, and common secrets such as passwords, tokens and API
+keys are masked on a best-effort basis. The output of commands that succeed is never
+stored. You can turn this off with the `learningActivity.trackTerminalCommands`
+setting.
+
+This information is encrypted for your teacher and included in the exported
+submission so the teacher can review both the final work and the learning process.
 
 ## Privacy
 

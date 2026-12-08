@@ -2,7 +2,7 @@
   "name": "vsc4se2-student",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.0.10",
+  "version": "0.0.11",
   "publisher": "SDFZ",
   "license": "MIT",
   "engines": {
@@ -86,6 +86,11 @@
           "type": "boolean",
           "default": true,
           "description": "%configuration.trackTerminalOpen%"
+        },
+        "learningActivity.trackTerminalCommands": {
+          "type": "boolean",
+          "default": true,
+          "description": "%configuration.trackTerminalCommands%"
         }
       }
     }

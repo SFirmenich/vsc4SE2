@@ -4,6 +4,7 @@ import { promises as fs } from "fs";
 import * as path from "path";
 import { ActivityProjectService } from "../src/services/ActivityProjectService";
 import { ActivityPackageService } from "../src/services/ActivityPackageService";
+import { AgencyMetricsService } from "../src/services/AgencyMetricsService";
 import { SubmissionImportService } from "../src/services/SubmissionImportService";
 import { ZipService } from "../src/services/ZipService";
 import { resolveInside } from "../src/utils/paths";
@@ -104,6 +105,42 @@ describe("ZIP export and submission import", () => {
     assert.strictEqual(imported.manifest.id, "activity");
     assert.strictEqual(imported.contributions[0].studentId, "student-1");
     assert.strictEqual(imported.contributions[0].events.length, 1);
+  });
+
+  it("keeps terminal command events recorded by Student 0.0.11", async () => {
+    const parent = await tempDirectory("lat-terminal-");
+    const source = path.join(parent, "project");
+    const metadata = path.join(source, ".vsc4education");
+    const student = path.join(metadata, "contributions", "student-1");
+    await fs.mkdir(student, { recursive: true });
+    await fs.writeFile(
+      path.join(metadata, "activity-manifest.json"),
+      JSON.stringify({ id: "activity", title: "Activity", tasks: [{ id: "task", title: "Task" }] })
+    );
+    const command = { executionId: "exec-1", terminal: "zsh", commandLine: "python3 ./src/main.py", commandLineConfidence: "high" };
+    const events = [
+      { timestamp: "2026-01-01T10:00:00Z", event: "task_started", taskId: "task" },
+      { timestamp: "2026-01-01T10:01:00Z", event: "terminal_command_started", taskId: "task", data: { ...command, cwd: "." } },
+      {
+        timestamp: "2026-01-01T10:01:02Z",
+        event: "terminal_command_finished",
+        taskId: "task",
+        data: { ...command, exitCode: 1, durationMs: 2000, outputTail: "ZeroDivisionError: division by zero", outputTailLines: 1, outputTailTruncated: false }
+      }
+    ];
+    await fs.writeFile(
+      path.join(student, "events.jsonl"),
+      events.map((event) => JSON.stringify({ ...event, previousHash: null, hash: "not-checked-here" })).join("\n") + "\n"
+    );
+    const zipPath = path.join(parent, "submission.zip");
+    await new ZipService().createFromDirectory(source, zipPath, new Set());
+    const imported = await new SubmissionImportService().import(zipPath, path.join(parent, "storage"));
+    const contribution = imported.contributions[0];
+    const finished = contribution.events.find((event) => event.event === "terminal_command_finished");
+    assert.strictEqual(finished?.data?.exitCode, 1);
+    assert.strictEqual(finished?.data?.outputTail, "ZeroDivisionError: division by zero");
+    const metrics = new AgencyMetricsService().calculate(contribution, imported.manifest);
+    assert.strictEqual(typeof metrics.observableAgency.score, "number");
   });
 
   it("imports a submission into a selected inspection directory", async () => {

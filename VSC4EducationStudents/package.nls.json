@@ -14,5 +14,6 @@
   "configuration.autoOpenPanelAfterLoad": "Automatically opens the panel after loading an activity.",
   "configuration.enableGitIntegration": "Initializes and manages a local Git repository for the activity.",
   "configuration.trackTextChanges": "Records text-change metadata without storing file content.",
-  "configuration.trackTerminalOpen": "Records integrated terminal openings."
+  "configuration.trackTerminalOpen": "Records integrated terminal openings.",
+  "configuration.trackTerminalCommands": "Records the commands run in integrated terminals with shell integration: command line (paths shortened and common secrets masked), working directory, exit code and duration. For a command that fails, it also records the last 20 lines of its output. Successful output is never stored."
 }

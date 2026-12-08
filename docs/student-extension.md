@@ -156,6 +156,8 @@ Events record actions such as:
 - file edited;
 - file saved;
 - terminal opened;
+- shell integration activated in a terminal;
+- terminal command started and finished;
 - task finished;
 - submission exported;
 - `AGENTS.md` restored;
@@ -167,6 +169,14 @@ fields are available after decryption with the teacher private key.
 
 The extension does not store full file contents. The decrypted logical event
 records paths, event type, timestamps, and minimal metadata.
+
+Terminal command events (Student 0.0.11 and later) record the command line,
+working directory, exit code and duration of each command run in a terminal
+with VS Code shell integration and, when the command fails, the last 20 lines of
+its output. Paths are shortened and common secrets are masked on a best-effort
+basis; the output of successful commands is never stored. The setting
+`learningActivity.trackTerminalCommands` turns this off. See `events.md` for the
+fields and limits.
 
 ## Git
 

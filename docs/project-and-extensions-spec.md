@@ -235,6 +235,8 @@ It must record encrypted JSONL events per student with a hash chain:
 - `file_created`
 - `file_deleted`
 - `terminal_opened`
+- `terminal_shell_integration_activated`, `terminal_command_started` and
+  `terminal_command_finished` (Student 0.0.11 and later; see `events.md`)
 - `heartbeat`
 - `submission_exported`
 - `agents_file_restored`
