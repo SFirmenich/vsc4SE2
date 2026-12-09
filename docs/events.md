@@ -54,7 +54,8 @@ event-based metrics.
 - `heartbeat`
 - `submission_exported`
 - `event_server_receipt`
-- `agents_file_restored`
+- `agents_file_restored` (`file`: `AGENTS.md`; from Student 0.0.12 also
+  `AGENTS.override.md` or `CLAUDE.md`, one event per restored file)
 - `foreign_contribution_modified`
 
 Before export, `submission_exported` is appended to the log and then the final

@@ -31,14 +31,10 @@ dependencies, or mutate the imported ZIP contents.
 ```text
 VSC4EducationRepository/
 |-- backend/   Django + Django REST Framework API
-|-- frontend/  React + Vite local UI
-|-- electron/  Electron desktop shell
-`-- scripts/   Development and packaging scripts
+`-- frontend/  React + Vite local UI
 ```
 
-The backend uses SQLite by default. The desktop build packages the Django
-backend as a local executable, builds the React frontend as static assets, and
-uses Electron to start the local backend and load the UI.
+The backend uses SQLite by default.
 
 ## Compatibility Role
 
@@ -226,23 +222,7 @@ npm run dev
 The frontend expects the API at `http://127.0.0.1:8000/api` by default. Set
 `VITE_API_BASE` to point it at another backend.
 
-Desktop development:
-
-```powershell
-cd VSC4EducationRepository
-.\scripts\dev-desktop.ps1
-```
-
-Desktop packaging:
-
-```powershell
-cd VSC4EducationRepository
-.\scripts\build-desktop.ps1
-```
-
-Generated desktop build artifacts belong under build output directories such as
-`backend/dist/`, `frontend/dist/`, and `electron/dist/`; they should not be
-committed.
+Generated build artifacts, such as `frontend/dist/`, should not be committed.
 
 ## Security And Privacy
 
@@ -253,7 +233,7 @@ media/database locations.
 The application stores student identifiers, event summaries, agent interaction
 counts, imported ZIPs, and potentially Git history contained in submissions.
 Those files can include personal data and coursework. Access to the local
-database, media folder, and desktop app data directory should be limited to the
+database and media folder should be limited to the
 teacher or authorized reviewer.
 
 Repository metrics are review aids. They should not be presented as definitive

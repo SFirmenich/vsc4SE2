@@ -53,4 +53,6 @@ Markdown, create the initial per-task assessment rubric and solution, show
 validation state, and export. Export is enabled only when validation passes.
 `imports/`, `assessment/`, `resources/`, legacy `rubrics/`, and the root
 `AGENTS.md` are authoring aids and are not included in the exported student
-activity ZIP.
+activity ZIP. The same applies to the root instruction and configuration files
+of the teacher's own coding agents: `AGENTS.override.md`, `CLAUDE.md`,
+`CLAUDE.local.md`, `.claude/`, and `.codex/`.

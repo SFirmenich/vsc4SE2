@@ -5,7 +5,7 @@ VSCode4Education:
 
 - `Learning Activity Tracker - Teacher`, la extension de VS Code para crear,
   validar, exportar y revisar actividades.
-- `VSC4EducationRepository`, la aplicacion Django/React/Electron para organizar
+- `VSC4EducationRepository`, la aplicacion Django/React para organizar
   cursos, grupos, actividades, entregas, metricas agregadas y, opcionalmente,
   recibos firmados de eventos.
 
@@ -196,7 +196,11 @@ rubricas en este archivo.
 El `AGENTS.md` de la raiz del proyecto del profesor es distinto. Es una ayuda
 local de autoria para agentes que ayuden al profesor a transformar material
 previo en archivos canonicos de la actividad. No se exporta al ZIP de
-estudiante.
+estudiante. Tampoco se exportan los otros archivos de instrucciones o de
+configuracion que usen los agentes del profesor en la raiz del proyecto
+(`AGENTS.override.md`, `CLAUDE.md`, `CLAUDE.local.md`, `.claude/` y `.codex/`).
+La extension del estudiante genera sus propios `AGENTS.md`,
+`AGENTS.override.md` y `CLAUDE.md`.
 
 ### 4.5 `assessment/` y `resources/`
 
@@ -330,6 +334,8 @@ assessment/
 resources/
 imports/
 AGENTS.md de la raiz
+AGENTS.override.md, CLAUDE.md y CLAUDE.local.md de la raiz
+.claude/ y .codex/ de la raiz
 rubrics/ heredado
 ```
 
@@ -529,9 +535,7 @@ La aplicacion tiene esta estructura:
 ```text
 VSC4EducationRepository/
 |-- backend/   Django + Django REST Framework API
-|-- frontend/  React + Vite local UI
-|-- electron/  Electron desktop shell
-`-- scripts/   scripts de desarrollo y empaquetado
+`-- frontend/  React + Vite local UI
 ```
 
 Para desarrollo local del backend:
@@ -558,24 +562,6 @@ Por defecto, el frontend espera la API en:
 ```text
 http://127.0.0.1:8000/api
 ```
-
-Para ejecutar la version de escritorio en desarrollo:
-
-```powershell
-cd VSC4EducationRepository
-.\scripts\dev-desktop.ps1
-```
-
-Para construir la version de escritorio:
-
-```powershell
-cd VSC4EducationRepository
-.\scripts\build-desktop.ps1
-```
-
-La version Electron empaqueta el backend Django, los archivos estaticos del
-frontend React y una shell de escritorio que arranca el backend local y carga la
-interfaz.
 
 ## 11. Flujo de uso en Repository
 
@@ -791,7 +777,7 @@ ciertos eventos del estudiante queden anclados con una marca temporal del
 servidor y una firma Ed25519 de Repository.
 
 Para usarlo, Repository debe ser accesible desde las maquinas de estudiantes.
-Una aplicacion Electron local en el ordenador del profesor normalmente no basta,
+Un Repository que solo corre en el ordenador del profesor normalmente no basta,
 salvo que esa maquina sea accesible por red.
 
 El flujo conceptual es:

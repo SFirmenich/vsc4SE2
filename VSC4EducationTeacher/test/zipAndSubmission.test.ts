@@ -26,9 +26,18 @@ describe("ZIP export and submission import", () => {
       path.join(root, "imports", "practice", "legacy.docx"),
       "DOCX"
     );
+    const teacherAgentFiles = ["AGENTS.override.md", "CLAUDE.md", "CLAUDE.local.md"];
+    for (const name of teacherAgentFiles) {
+      await fs.writeFile(path.join(root, name), "Teacher authoring instructions\n");
+    }
+    await fs.mkdir(path.join(root, ".claude"));
+    await fs.writeFile(path.join(root, ".claude", "settings.local.json"), "{}\n");
+    await fs.mkdir(path.join(root, ".codex"));
+    await fs.writeFile(path.join(root, ".codex", "config.toml"), "\n");
     const destination = path.join(parent, "activity.zip");
     await new ActivityPackageService().export(root, destination);
-    const names = new AdmZip(destination).getEntries().map((entry) => entry.entryName);
+    const zip = new AdmZip(destination);
+    const names = zip.getEntries().map((entry) => entry.entryName);
     assert.ok(names.includes("manifest.json"));
     assert.ok(names.includes("starter/Animal.ts"));
     assert.ok(names.includes("starter/assets/"));
@@ -38,10 +47,18 @@ describe("ZIP export and submission import", () => {
     assert.ok(names.includes("signatures/evidence-public-key.jwk"));
     assert.ok(!names.includes("teacher-private/evidence-private-key.jwk"));
     assert.ok(!names.includes("AGENTS.md"));
+    for (const name of teacherAgentFiles) {
+      assert.ok(!names.includes(name), `${name} must not reach the student ZIP`);
+    }
+    assert.ok(!names.some((name) => name.startsWith(".claude/")));
+    assert.ok(!names.some((name) => name.startsWith(".codex/")));
     assert.ok(!names.some((name) => name.startsWith("imports/")));
     assert.ok(!names.some((name) => name.startsWith("assessment/")));
     assert.ok(!names.some((name) => name.startsWith("resources/")));
     assert.ok(!names.some((name) => name.startsWith("rubrics/")));
+    const hashed = Object.keys(JSON.parse(zip.readAsText("signatures/hashes.json")).files);
+    assert.ok(hashed.includes("manifest.json"));
+    assert.deepStrictEqual(hashed.filter((name) => !names.includes(name)), []);
   });
 
   it("keeps teacher resources in the teacher package", async () => {

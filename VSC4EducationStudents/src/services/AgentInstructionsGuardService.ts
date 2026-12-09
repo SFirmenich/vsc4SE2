@@ -1,8 +1,10 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
 
-import { AgentInstructionsService } from './AgentInstructionsService';
+import { AgentInstructionsService, MANAGED_INSTRUCTION_FILES } from './AgentInstructionsService';
 import { LearningActivityService } from './LearningActivityService';
+
+const TEACHER_INSTRUCTIONS_FILE = '.vsc4education/agent/instructions.md';
 
 export class AgentInstructionsGuardService implements vscode.Disposable {
 	private readonly disposables: vscode.Disposable[] = [];
@@ -47,10 +49,8 @@ export class AgentInstructionsGuardService implements vscode.Disposable {
 		if (!root) {
 			return;
 		}
-		this.watchers = [
-			this.createWatcher(root, 'AGENTS.md'),
-			this.createWatcher(root, '.vsc4education/agent/instructions.md')
-		];
+		this.watchers = [...MANAGED_INSTRUCTION_FILES, TEACHER_INSTRUCTIONS_FILE]
+			.map(file => this.createWatcher(root, file));
 		this.scheduleEnsure();
 	}
 
@@ -85,10 +85,8 @@ export class AgentInstructionsGuardService implements vscode.Disposable {
 				}
 				const restored = await new AgentInstructionsService(root, profile)
 					.ensureRootInstructions();
-				if (restored) {
-					await this.activityService.appendEvent('agents_file_restored', {
-						file: 'AGENTS.md'
-					});
+				for (const file of restored) {
+					await this.activityService.appendEvent('agents_file_restored', { file });
 				}
 			})
 			.catch(error => {
@@ -101,14 +99,7 @@ export class AgentInstructionsGuardService implements vscode.Disposable {
 		const resolved = path.resolve(uri.fsPath);
 		return uri.scheme === 'file'
 			&& root !== undefined
-			&& (
-				resolved === path.resolve(root, 'AGENTS.md')
-				|| resolved === path.resolve(
-					root,
-					'.vsc4education',
-					'agent',
-					'instructions.md'
-				)
-			);
+			&& [...MANAGED_INSTRUCTION_FILES, TEACHER_INSTRUCTIONS_FILE]
+				.some(file => resolved === path.resolve(root, file));
 	}
 }

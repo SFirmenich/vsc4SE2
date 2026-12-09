@@ -12,7 +12,7 @@ portable activity and submission packages:
   generates local agent instructions.
 - `VSC4EducationRepository` stores activity packages and student submissions,
   extracts metadata, and provides course/group metrics and comparisons through a
-  Django, React, and Electron local application.
+  Django and React local application.
 
 The most important invariant in this repository is end-to-end compatibility:
 
@@ -80,6 +80,10 @@ Required compatibility points:
 - Academic package contents are preserved under `.vsc4education/`.
 - `agent/instructions.md` remains the canonical source for generated agent
   instructions.
+- Root instruction and configuration files of the teacher's own coding agents
+  (`AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`, `CLAUDE.local.md`,
+  `.claude/`, `.codex/`) are authoring aids and are excluded from the student
+  activity ZIP.
 
 ## Student Workspace Rules
 
@@ -137,7 +141,7 @@ clearly.
 `VSC4EducationRepository` is a consumer and organizer of the shared portable
 artifacts, not a replacement for teacher or student extension contracts.
 
-When changing Repository import, storage, metrics, API, or desktop packaging:
+When changing Repository import, storage, metrics, or API:
 
 - keep original uploaded activity and submission ZIPs as the durable artifact;
 - treat database rows, checksums, metrics, and comparisons as derived data;
@@ -187,8 +191,8 @@ not present them as tamper-proof.
 
 The student extension does not use private APIs from ChatGPT, Claude, Copilot,
 Codex, or similar tools. Agent integration happens through generated files such
-as `AGENTS.md`, `.vsc4education/agent/instructions.master.md`, and contribution
-logs.
+as `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`,
+`.vsc4education/agent/instructions.master.md`, and contribution logs.
 
 When changing generated agent instructions:
 

@@ -23,8 +23,12 @@ system or a forensic solution.
 - Downloaded URLs must be trusted. The extractor rejects ZIP paths that escape
   the temporary directory.
 - Exported submissions may include `.git` and the full local history.
-- `AGENTS.md` protection works while the extension is active. A user with local
-  control can disable the extension or modify files outside that period.
+- Protection of `AGENTS.md`, `AGENTS.override.md` and `CLAUDE.md` works while
+  the extension is active. A user with local control can disable the extension
+  or modify files outside that period. Other instruction sources, such as
+  `CLAUDE.local.md`, files under `.claude/`, nested `AGENTS.md` files or each
+  assistant's user-level settings, are not controlled. All of these
+  instructions are advisory: an assistant may not follow them.
 - The extension cannot read private ChatGPT, Claude, or Copilot chats. The
   clear `agent-interactions.jsonl` log depends on agents following the
   instructions in `AGENTS.md`; the extension mirrors complete JSONL rows into

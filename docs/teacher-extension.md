@@ -89,7 +89,11 @@ It describes the project structure and tells coding agents how to use
 `imports/` as source material when the teacher asks to update `tasks/`,
 `theory/`, or other canonical activity files. The root `AGENTS.md` and
 `imports/` are local authoring aids and are excluded from the exported student
-activity ZIP.
+activity ZIP. The export also leaves out the other instruction and
+configuration files that the teacher's own coding agents may use at the project
+root: `AGENTS.override.md`, `CLAUDE.md`, `CLAUDE.local.md`, `.claude/`, and
+`.codex/`. The student extension generates its own `AGENTS.md`,
+`AGENTS.override.md`, and `CLAUDE.md` for each student.
 
 The main command is:
 

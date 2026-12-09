@@ -47,7 +47,10 @@ submission so the teacher can review both the final work and the learning proces
 
 The extension works with local project files. It does not access private
 conversations from external AI tools. If an activity includes instructions for AI
-assistants, those instructions are handled through local files in the project.
+assistants, those instructions are handled through local files in the project:
+`AGENTS.md`, plus `CLAUDE.md` and `AGENTS.override.md`, which some assistants read
+instead. The extension restores these files if they are changed or deleted while it
+is active.
 
 ## Requirements
 

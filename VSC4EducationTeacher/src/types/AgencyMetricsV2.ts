@@ -1,6 +1,6 @@
 /**
- * Types for the "v2" agency metrics engine, implementing the schema specified in
- * .no_sync/metrics-future-work/metrics-new-approach.md (section 7 "Estructura de salida propuesta").
+ * Types for the "v2" agency metrics engine, whose output schema is documented in
+ * docs/metrics-v2.md.
  *
  * This is purely additive: it does not replace, alter, or remove any of the v1
  * types in `AgencyMetrics.ts`. Both engines coexist and are shown side by side
@@ -19,7 +19,7 @@ export type AgencySummaryLevelV2 =
   | "insuficiente";
 
 /**
- * One atomic metric (T1, C4, A1, S3, ...) as referenced throughout section 2 of the spec.
+ * One atomic metric (T1, C4, A1, S3, ...) as listed in docs/metrics-v2.md.
  * `value` is the headline number shown in `atoms` (a normalized 0-100 score when the
  * metric is `scored`, otherwise the raw/contextual value, e.g. a count or minutes).
  */
@@ -33,13 +33,13 @@ export interface AtomicMetricV2 {
   interpretation: string;
   reliability: AgencyReliabilityV2;
   /**
-   * true when this atom feeds a weighted average (section 4); false when it is context/flag-only.
+   * true when this atom feeds a weighted average; false when it is context/flag-only.
    * Also doubles as the UI's "Priority" badge flag, equivalent to v1's `AgencyMetric.priority`.
    */
   scored: boolean;
 }
 
-/** Common shape shared by the four indices described in section 5 of the spec. */
+/** Common shape shared by the four indices. */
 export interface AgencyIndexV2 {
   score: number;
   confidence: AgencyConfidenceV2;
@@ -56,13 +56,13 @@ export interface EngagementIndexV2 extends AgencyIndexV2 {
 export interface StudentAgencyMetricsV2 {
   studentId: string;
   metricsSchemaVersion: "2.0.0";
-  /** Flat id -> headline value map for every atomic metric computed (section 7 example). */
+  /** Flat id -> headline value map for every atomic metric computed. */
   atoms: Record<string, number>;
   traceability: AgencyIndexV2;
   engagement: EngagementIndexV2;
   authorship: AgencyIndexV2;
   agentSupport: AgencyIndexV2;
-  /** Cross-interpretation flag from the Autoria x Soporte matrix (section 5.5/6); null when not triggered. */
+  /** Cross-interpretation flag from the Autoria x Soporte matrix; null when not triggered. */
   interpretationFlag: string | null;
   summary: {
     score: number;

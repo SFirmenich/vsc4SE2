@@ -8,7 +8,7 @@ two extensions and companion repository application:
   this repository.
 - **Learning Activity Tracker - Teacher**, the teacher extension for creating,
   validating, and reviewing activities and submissions.
-- **VSCode4Education Repository**, a local Django, React, and Electron
+- **VSCode4Education Repository**, a local Django and React
   application for storing activity packages and student submissions, extracting
   metadata, and comparing process evidence across course groups.
 
@@ -72,6 +72,8 @@ is preserved in `.vsc4education/`:
 ```text
 student-workspace/
 |-- AGENTS.md
+|-- AGENTS.override.md
+|-- CLAUDE.md
 |-- src/
 |-- package.json
 |-- .git/
@@ -262,13 +264,16 @@ It must:
 
 It must:
 
-- generate `AGENTS.md` from the activity's canonical instructions;
+- generate `AGENTS.md` from the activity's canonical instructions, plus
+  `AGENTS.override.md` (an identical copy, which Codex reads instead of
+  `AGENTS.md`) and `CLAUDE.md` (which imports `AGENTS.md`, because Claude Code
+  ignores `AGENTS.md` when a `CLAUDE.md` exists);
 - preserve a master copy in `.vsc4education/agent/instructions.master.md`;
 - add technical instructions for recording interactions in
   `agent-interactions.jsonl`; the student extension mirrors those rows into
   encrypted `agent-evidence.jsonl`;
-- restore `AGENTS.md` and internal instructions if they are modified while the
-  extension is active;
+- restore these three files and the internal instructions if they are modified
+  or deleted while the extension is active;
 - clearly state that it does not use private APIs from ChatGPT, Claude, Codex,
   or Copilot.
 
@@ -338,6 +343,9 @@ It must:
 - exclude teacher-only `assessment/` and legacy private `rubrics/` from the
   student activity ZIP;
 - exclude teacher-only `resources/` from the student activity ZIP;
+- exclude the root instruction and configuration files of the teacher's coding
+  agents (`AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`, `CLAUDE.local.md`,
+  `.claude/`, `.codex/`) from the student activity ZIP;
 - include teacher-only assessment material in teacher package exports used for
   review;
 - generate or update `signatures/manifest.sig` when cryptographic support

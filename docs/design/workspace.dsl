@@ -25,12 +25,11 @@ workspace "VSCode4Education" "C4 model for the VSCode4Education learning activit
                 taskStateService = component "Task State Service" "Tracks pending, active, and completed tasks by stable task id." "TypeScript"
                 eventLogger = component "Event And Evidence Logger" "Records JSONL events, task metadata, heartbeats, and local hash-chain evidence." "TypeScript"
                 gitService = component "Git Integration Service" "Initializes or reuses Git repositories and creates load, task, and submission checkpoints when available." "Git, TypeScript"
-                agentInstructionService = component "Agent Instruction Service" "Generates and restores AGENTS.md and asks external agents to record interactions in agent-interactions.jsonl." "TypeScript, Markdown"
+                agentInstructionService = component "Agent Instruction Service" "Generates and restores AGENTS.md, AGENTS.override.md and CLAUDE.md and asks external agents to record interactions in agent-interactions.jsonl." "TypeScript, Markdown"
                 submissionExporter = component "Submission Export Service" "Creates submission ZIPs containing project files, .vsc4education, contributions, and Git history when present." "TypeScript"
             }
 
-            repositoryApp = container "VSCode4Education Repository" "Local Django, React, and Electron application for storing activity packages and submissions, extracting derived metadata, and comparing evidence across groups." "Django, React, Electron" {
-                electronShell = component "Electron Shell" "Starts the local backend, hosts or loads the frontend, and provides the desktop application shell." "Electron"
+            repositoryApp = container "VSCode4Education Repository" "Local Django and React application for storing activity packages and submissions, extracting derived metadata, and comparing evidence across groups." "Django, React" {
                 repositoryFrontend = component "Repository Frontend" "Local UI for courses, groups, activity imports, submission imports, review dashboards, metrics, and comparisons." "React, Vite"
                 repositoryApi = component "Repository API" "REST API for importing ZIPs, serving catalog data, review views, metrics, and teacher integration endpoints." "Django REST Framework"
                 activityImportService = component "Activity Import Service" "Validates archive safety, parses manifest.json, stores original activity ZIPs, and extracts activity/task metadata." "Python, Django"
@@ -105,8 +104,6 @@ workspace "VSCode4Education" "C4 model for the VSCode4Education learning activit
         vsc4education.studentExtension.submissionExporter -> vsc4education.studentWorkspace "Reads project, .vsc4education, and optional .git"
         vsc4education.studentExtension.submissionExporter -> vsc4education.fileContract "Writes submission ZIPs"
 
-        vsc4education.repositoryApp.electronShell -> vsc4education.repositoryApp.repositoryFrontend "Loads local UI"
-        vsc4education.repositoryApp.electronShell -> vsc4education.repositoryApp.repositoryApi "Starts or connects to local backend"
         vsc4education.repositoryApp.repositoryFrontend -> vsc4education.repositoryApp.repositoryApi "Calls REST API"
         vsc4education.repositoryApp.repositoryApi -> vsc4education.repositoryApp.activityImportService "Imports activity ZIPs"
         vsc4education.repositoryApp.repositoryApi -> vsc4education.repositoryApp.repositorySubmissionImportService "Imports submission ZIPs"
@@ -122,12 +119,12 @@ workspace "VSCode4Education" "C4 model for the VSCode4Education learning activit
         vsc4education.repositoryApp.reviewApiService -> vsc4education.repositoryDatabase "Reads derived summaries"
         vsc4education.repositoryApp.reviewApiService -> vsc4education.repositoryMedia "Reads original submission ZIPs on demand"
 
-        deploymentEnvironment "Local Development / Desktop Runtime" {
+        deploymentEnvironment "Local Development" {
             deploymentNode "Teacher Machine" "Local workstation used by the teacher." "Windows, macOS, or Linux" {
                 deploymentNode "VS Code - Teacher" "Visual Studio Code process." {
                     teacherExtensionInstance = containerInstance vsc4education.teacherExtension
                 }
-                deploymentNode "Repository Desktop App" "Electron desktop application." {
+                deploymentNode "Repository" "Local Django and Vite development servers." {
                     repositoryAppInstance = containerInstance vsc4education.repositoryApp
                 }
                 teacherWorkspaceInstance = containerInstance vsc4education.teacherWorkspace
@@ -179,7 +176,7 @@ workspace "VSCode4Education" "C4 model for the VSCode4Education learning activit
             include *
             autoLayout lr
             title "VSCode4Education Repository components"
-            description "Desktop shell, frontend, API, import services, metrics, review projections, and storage."
+            description "Frontend, API, import services, metrics, review projections, and storage."
         }
 
         dynamic vsc4education "ActivityDeliveryFlow" {
@@ -212,11 +209,11 @@ workspace "VSCode4Education" "C4 model for the VSCode4Education learning activit
             autoLayout lr
         }
 
-        deployment vsc4education "Local Development / Desktop Runtime" "LocalDevelopmentDeployment" {
+        deployment vsc4education "Local Development" "LocalDevelopmentDeployment" {
             include *
             autoLayout lr
             title "VSCode4Education - Local deployment"
-            description "Typical local runtime: VS Code extensions on teacher/student machines and Repository as a local desktop app."
+            description "Typical local runtime: VS Code extensions on teacher/student machines and Repository running locally from source."
         }
 
         styles {

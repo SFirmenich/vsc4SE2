@@ -9,6 +9,14 @@ Teacher-only assessment material under `assessment/` and legacy private
 review resources under `resources/` are also excluded from the student activity
 ZIP. They remain available in teacher packages used for review.
 
+The root instruction and configuration files of the teacher's own coding agents
+(`AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`, `CLAUDE.local.md`, `.claude/`,
+and `.codex/`) are excluded from the student activity ZIP and from
+`signatures/hashes.json`. The student extension generates its own `AGENTS.md`,
+`AGENTS.override.md`, and `CLAUDE.md`. Student ZIPs exported with Teacher
+versions earlier than 0.1.1 excluded only `AGENTS.md`; exporting the activity
+again removes the other files.
+
 Only `id`, `title`, and a non-empty task list with task `id` and `title` are
 required. Teacher-only task fields are optional, so consumers that understand
 the base format can ignore acceptance criteria and expected evidence.

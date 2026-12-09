@@ -32,7 +32,7 @@ ACTION_EVENTS = {
 
 PROVIDERS = {"chatGPT", "claude", "copilot"}
 PROTECTED_PATTERNS = [
-    re.compile(r"^AGENTS\.md$", re.I),
+    re.compile(r"^(AGENTS|AGENTS\.override|CLAUDE)\.md$", re.I),
     re.compile(r"^\.vsc4education/", re.I),
     re.compile(r"(^|/)agent/instructions\.md$", re.I),
     re.compile(r"(^|/)(state|events|agent-interactions|agent-evidence|agent-evidence-state|current-task)\.jsonl?$", re.I),
@@ -355,7 +355,7 @@ class SubmissionReviewService:
             self._group(
                 "Integridad y cumplimiento",
                 [
-                    self._metric(47, False, "Suspicious sequences on protected files", len(protected_sequences), None, self._protected_edit_detail(protected_sequences), "Protected file opening followed by change/save within a suspicious window. Review indicator, never an automatic accusation.", len(protected_sequences), "estimated"),
+                    self._metric(47, False, "Edits to protected files right after opening them", len(protected_sequences), None, self._protected_edit_detail(protected_sequences), "Protected file opening followed by change/save within a short window. Review indicator, never an automatic accusation.", len(protected_sequences), "estimated"),
                     self._metric(48, True, "Integridad de la cadena hash", "continua" if hash_discontinuities == 0 else f"{hash_discontinuities} discontinuidades", None, "Checks previousHash against the previous hash.", "Affects confidence in log traceability.", len(events), "direct"),
                     self._metric(49, False, "Temporal discontinuities", temporal_gaps, None, "Pauses of 15 minutes or more between non-heartbeat actions.", "Helps avoid overinterpreting absence of events.", temporal_gaps, "direct"),
                 ],
@@ -755,7 +755,7 @@ class SubmissionReviewService:
 
     def _protected_edit_detail(self, sequences: list[dict]) -> str:
         if not sequences:
-            return "No hay apertura de archivo protegido seguida por cambio/guardado sospechoso."
+            return "No hay aperturas de archivos protegidos seguidas de un cambio o guardado inmediato."
         return "; ".join(f"{sequence['file']}: {sequence['opened']['type']} -> {sequence['change']['type']}" for sequence in sequences)
 
     def _event_lines(self, event: dict) -> list[int]:

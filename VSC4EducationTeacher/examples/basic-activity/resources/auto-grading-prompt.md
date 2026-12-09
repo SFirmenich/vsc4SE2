@@ -16,7 +16,6 @@ teacher decision.
 - imported student project files
 - contribution metadata, task metadata, events, Git commits, and agent
   interactions when available
-- observable agency metrics shown by the teacher review panel
 
 ## Output
 
@@ -36,5 +35,7 @@ Do not create per-student prompt or metadata files unless the teacher asks.
 - Respect `allowsPartialCredit` from each private criterion.
 - Apply agency rules only as described in the task rubric.
 - Do not execute student code or install dependencies.
+- Do not use the exploratory indicators (observable agency, Metrics 2) to propose
+  scores or conclusions: they are not validated.
 - Mark uncertainty clearly and request teacher review when evidence is missing
   or ambiguous.

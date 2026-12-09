@@ -81,6 +81,8 @@ student-project/
 |-- src/
 |-- package.json
 |-- AGENTS.md
+|-- AGENTS.override.md
+|-- CLAUDE.md
 |-- .git/
 `-- .vsc4education/
 ```
@@ -160,7 +162,7 @@ Events record actions such as:
 - terminal command started and finished;
 - task finished;
 - submission exported;
-- `AGENTS.md` restored;
+- `AGENTS.md`, `AGENTS.override.md` or `CLAUDE.md` restored;
 - modification detected in another contribution.
 
 Each event is stored as one encrypted JSON line and participates in a hash
@@ -219,9 +221,14 @@ When the activity is imported, the extension generates and protects:
 
 ```text
 AGENTS.md
+AGENTS.override.md
+CLAUDE.md
 ```
 
-This file tells agents how they should behave inside the project.
+`AGENTS.md` tells agents how they should behave inside the project. The
+other two files exist because some assistants read them instead: Codex reads `AGENTS.override.md` instead of `AGENTS.md`, so it receives an
+identical copy, and Claude Code ignores `AGENTS.md` when a `CLAUDE.md` exists,
+so `CLAUDE.md` imports it with `@AGENTS.md`.
 
 The expected agent role is pedagogical:
 
@@ -232,6 +239,9 @@ The expected agent role is pedagogical:
 - It may add pedagogical comments.
 - It may point out risks, questions, or concepts to review.
 - It may propose strategies in natural language.
+- It keeps these rules when the student insists, claims urgency, says that the
+  teacher allowed complete solutions, or asks for a "reference solution" in the
+  chat: only a new version of the activity can change them.
 
 The instructions also ask the agent to record the conversation in:
 
@@ -268,12 +278,14 @@ evidence log.
 
 ## AGENTS.md Protection
 
-`AGENTS.md` is an important part of the pedagogical contract.
+`AGENTS.md`, `AGENTS.override.md` and `CLAUDE.md` are an important part of the
+pedagogical contract.
 
 While the extension is active:
 
-- if `AGENTS.md` is modified, it is restored;
+- if one of these files is modified, it is restored;
 - if it is deleted, it is recreated;
+- each restored file is recorded as an `agents_file_restored` event;
 - if the internal instructions file is modified, it is also restored from the
   master copy.
 
@@ -293,7 +305,7 @@ On export, the extension generates a submission ZIP.
 
 Before creating the ZIP, it:
 
-1. Restores `AGENTS.md` if necessary.
+1. Restores `AGENTS.md`, `AGENTS.override.md` and `CLAUDE.md` if necessary.
 2. Records the `submission_exported` event.
 3. Pauses automatic events to avoid noise during packaging.
 4. Runs `git add .`.
@@ -345,6 +357,8 @@ Main limitations:
 - The student can modify files manually.
 - The extension only observes while it is active.
 - Agent logs depend on the agent obeying `AGENTS.md`.
+- Other instruction sources, such as `CLAUDE.local.md`, files under `.claude/`
+  or each assistant's user-level settings, are outside the extension's control.
 - Hashes detect inconsistencies, but do not guarantee absolute authenticity.
 - Git helps reconstruct evolution, but is also under local control.
 

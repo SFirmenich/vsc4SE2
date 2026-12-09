@@ -35,7 +35,7 @@ const ACTION_EVENTS = new Set([
 ]);
 
 const PROTECTED_PATTERNS = [
-  /^AGENTS\.md$/i,
+  /^(AGENTS|AGENTS\.override|CLAUDE)\.md$/i,
   /^\.vsc4education[\\/]/i,
   /(^|[\\/])agent[\\/]instructions\.md$/i,
   /(^|[\\/])(state|events|agent-interactions|agent-evidence|agent-evidence-state|current-task)\.jsonl?$/i,
@@ -192,7 +192,7 @@ export class AgencyMetricsService {
         this.metric(46, false, "Systemic dependency index", this.percent(systemicEvents.length, events.length), "%", "Heartbeat, restorations, protected files, or no-effect changes over total events.", "If high, filter before interpreting agency.", systemicEvents.length, "estimated")
       ]),
       this.group("Integrity and compliance", [
-        this.metric(47, false, "Suspicious sequences on protected files", protectedEditSequences.length, undefined, this.protectedEditDetail(protectedEditSequences), "Protected file opening followed by change/save within a suspicious window. Review indicator, never an automatic accusation.", protectedEditSequences.length, "estimated"),
+        this.metric(47, false, "Edits to protected files right after opening them", protectedEditSequences.length, undefined, this.protectedEditDetail(protectedEditSequences), "Protected file opening followed by change/save within a short window. Review indicator, never an automatic accusation.", protectedEditSequences.length, "estimated"),
         this.metric(48, true, "Integridad de la cadena hash", hashDiscontinuities === 0 ? "continua" : `${hashDiscontinuities} discontinuidades`, undefined, "Checks previousHash against the previous hash.", "Affects confidence in log traceability.", contribution.events.length, "direct"),
         this.metric(49, false, "Temporal discontinuities", temporalGaps, undefined, "Pauses of 15 minutes or more between non-heartbeat actions.", "Helps avoid overinterpreting absence of events.", temporalGaps, "direct")
       ]),
@@ -529,7 +529,7 @@ export class AgencyMetricsService {
     sequences: { opened: EventView; change: EventView; file: string }[]
   ): string {
     if (!sequences.length) {
-      return "No hay apertura de archivo protegido seguida por cambio/guardado sospechoso.";
+      return "No hay aperturas de archivos protegidos seguidas de un cambio o guardado inmediato.";
     }
     return sequences
       .map((sequence) => `${sequence.file}: ${sequence.opened.type} -> ${sequence.change.type}`)

@@ -330,8 +330,10 @@ During import and student registration, the extension:
 
 1. Preserves the base instructions.
 2. Adds technical instructions for recording the conversation.
-3. Generates `AGENTS.md` at the root.
-4. Protects `AGENTS.md` and restores its content while the extension is active.
+3. Generates `AGENTS.md` at the root, plus `AGENTS.override.md` and `CLAUDE.md`
+   for assistants that read those files instead.
+4. Protects the three files and restores their content while the extension is
+   active.
 5. Adjusts state and interaction paths to the active student's contribution.
 
 The full example is available at:
@@ -425,7 +427,7 @@ Check that:
 
 - the starter was copied into `src/`;
 - the full package was preserved in `.vsc4education/`;
-- `AGENTS.md` exists;
+- `AGENTS.md`, `AGENTS.override.md` and `CLAUDE.md` exist;
 - the student's contribution exists;
 - events are chained;
 - Git commits have the expected messages;
@@ -438,6 +440,8 @@ After import and student registration:
 ```text
 student-project/
 |-- AGENTS.md
+|-- AGENTS.override.md
+|-- CLAUDE.md
 |-- src/
 |-- package.json
 |-- .git/
@@ -590,7 +594,7 @@ depends on agent compliance.
 
 Before generating the ZIP, the extension:
 
-1. Restores `AGENTS.md` if necessary.
+1. Restores `AGENTS.md`, `AGENTS.override.md` and `CLAUDE.md` if necessary.
 2. Records `submission_exported`.
 3. Pauses automatic events.
 4. Runs `git add .`.

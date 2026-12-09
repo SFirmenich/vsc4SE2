@@ -1,7 +1,7 @@
 """Segundo motor de metricas de agencia ("v2").
 
-Implementa la especificacion completa de
-`.no_sync/metrics-future-work/metrics-new-approach.md`: en vez de un unico
+Implementa los indicadores exploratorios documentados en
+`docs/metrics-v2.md`: en vez de un unico
 "observableAgency" mezclado, produce cuatro indices independientes
 (Trazabilidad, Compromiso/Proceso, Autoria, Soporte de Agentes) mas un
 resumen ejecutivo derivado.
@@ -21,7 +21,7 @@ el resto existe en el motor TypeScript equivalente
 `VSC4EducationTeacher/src/services/AgencyMetricsService.ts` (mismo
 repositorio de proyecto, extension de docente). Las formulas T1-T5/C1-C35
 de este archivo replican esas formulas originales renombrando los ids segun
-la seccion 2 del documento de especificacion.
+los identificadores de `docs/metrics-v2.md`.
 """
 
 import re
@@ -55,7 +55,7 @@ ACTION_EVENTS = {
 }
 
 PROTECTED_PATTERNS = [
-    re.compile(r"^AGENTS\.md$", re.I),
+    re.compile(r"^(AGENTS|AGENTS\.override|CLAUDE)\.md$", re.I),
     re.compile(r"^\.vsc4education/", re.I),
     re.compile(r"(^|/)agent/instructions\.md$", re.I),
     re.compile(r"(^|/)(state|events|agent-interactions|agent-evidence|agent-evidence-state|current-task)\.jsonl?$", re.I),
@@ -66,20 +66,20 @@ TEST_PATTERN = re.compile(r"(^|/)(tests?|__tests__)/|(\.test|\.spec)\.[^./]+$|(^
 TEST_TASK_PATTERN = re.compile(r"(test|prueba|testing|validacion|validation)", re.I)
 PROTECTED_EDIT_WINDOW_MS = 10 * 60 * 1000
 
-# --- Umbrales fijos (Modo B de la seccion 3: "umbral fijo documentado").
-# Todos son provisionales, ver metrics-new-approach.md seccion 3, y deberian
+# --- Umbrales fijos (Modo B: "umbral fijo documentado").
+# Todos son provisionales, ver docs/metrics-v2.md, y deberian
 # migrar a normalizacion por percentil de cohorte (Modo A, n>=8) en una
 # iteracion futura; ese modo no se implementa aqui porque build() opera
 # sobre una unica entrega, sin visibilidad del resto de la cohorte.
-C2_FULL_SCORE_MINUTES = 30  # provisional, ver metrics-new-approach.md seccion 3
-C3_FULL_SCORE_MINUTES = 30  # provisional, ver metrics-new-approach.md seccion 3 (mismo orden que C2)
-C4_FULL_SCORE_RATIO = 1.0  # provisional, ver metrics-new-approach.md seccion 3
-C6_DENSITY_BAND = (0.1, 4)  # provisional, ver metrics-new-approach.md seccion 3
-C8_FULL_SCORE_VOLUME = 30  # provisional, ver metrics-new-approach.md seccion 3
-C9_FULL_SCORE_LINES = 40  # provisional, sin equivalente explicito en la tabla del spec; extrapolado desde C8
-C10_FULL_SCORE_UNIQUE_LINES = 20  # provisional, ver metrics-new-approach.md seccion 3
-C11_FULL_SCORE_DISPERSION = 50  # provisional, sin equivalente explicito en el spec; orden de magnitud de C28 (>20 lineas)
-C13_ZERO_AT_PERCENT = 100  # provisional, ver metrics-new-approach.md seccion 3 (heredado de v1)
+C2_FULL_SCORE_MINUTES = 30  # provisional, ver docs/metrics-v2.md
+C3_FULL_SCORE_MINUTES = 30  # provisional, ver docs/metrics-v2.md (mismo orden que C2)
+C4_FULL_SCORE_RATIO = 1.0  # provisional, ver docs/metrics-v2.md
+C6_DENSITY_BAND = (0.1, 4)  # provisional, ver docs/metrics-v2.md
+C8_FULL_SCORE_VOLUME = 30  # provisional, ver docs/metrics-v2.md
+C9_FULL_SCORE_LINES = 40  # provisional, sin valor de referencia; extrapolado desde C8
+C10_FULL_SCORE_UNIQUE_LINES = 20  # provisional, ver docs/metrics-v2.md
+C11_FULL_SCORE_DISPERSION = 50  # provisional, sin valor de referencia; orden de magnitud de C28 (>20 lineas)
+C13_ZERO_AT_PERCENT = 100  # provisional, ver docs/metrics-v2.md (heredado de v1)
 C14_FULL_SCORE_ZONES = 4  # provisional, heredado del motor TS (cap sobre zonas funcionales)
 C16_FULL_SCORE_SAVES_PER_TASK = 3  # provisional, heredado de v1
 C17_BAND = (0.5, 8)  # provisional, heredado de v1
@@ -88,27 +88,27 @@ C19_ZERO_AT_MINUTES = 45  # provisional, sin equivalente en v1; algo mas laxo qu
 C22_ZERO_AT_PERCENT = 100  # provisional, heredado del motor TS (metric 29)
 C26_FULL_SCORE_COUNT = 3  # provisional, heredado de v1
 C27_FULL_SCORE_COUNT = 3  # provisional, heredado de v1
-C29_BLOCK_GAP_MS = 30_000  # provisional, ver metrics-new-approach.md seccion 2.2 (C29: bloques de >=30s)
+C29_BLOCK_GAP_MS = 30_000  # provisional, ver docs/metrics-v2.md (C29: bloques de >=30s)
 C29_SMALL_BLOCK_LINES = 3  # provisional: umbral de "bloque pequeno" para el indice incremental agregado
 
-A1_SMALL_EVENT_MAX_LINES = 2  # provisional, ver metrics-new-approach.md seccion 3 (umbral de "evento pequeno")
-A2_FULL_SCORE_MAX_LINES = 2  # provisional, ver metrics-new-approach.md seccion 3 (banda inversa de A2)
-A2_ZERO_SCORE_MAX_LINES = 15  # provisional, ver metrics-new-approach.md seccion 3 (banda inversa de A2)
-A3_MIN_GAP_MS = 40  # provisional, ver metrics-new-approach.md seccion 2.3 (cadencia humana de tecleo)
-A3_MAX_GAP_MS = 2000  # provisional, ver metrics-new-approach.md seccion 2.3 (cadencia humana de tecleo)
+A1_SMALL_EVENT_MAX_LINES = 2  # provisional, ver docs/metrics-v2.md (umbral de "evento pequeno")
+A2_FULL_SCORE_MAX_LINES = 2  # provisional, ver docs/metrics-v2.md (banda inversa de A2)
+A2_ZERO_SCORE_MAX_LINES = 15  # provisional, ver docs/metrics-v2.md (banda inversa de A2)
+A3_MIN_GAP_MS = 40  # provisional, ver docs/metrics-v2.md (cadencia humana de tecleo)
+A3_MAX_GAP_MS = 2000  # provisional, ver docs/metrics-v2.md (cadencia humana de tecleo)
 A6_FULL_SCORE_BLOCKS = 4  # provisional, heredado del motor TS (metric 40)
-A6_REFINEMENT_GAP_MS = 2 * 60_000  # provisional, ver metrics-new-approach.md seccion 2.3 (A6: >2 min separa bloques)
-A7_READ_EDIT_WINDOW_MS = 5 * 60_000  # ver metrics-new-approach.md seccion 2.3 (A7: 5 min, distinto del viejo metric 36 que usaba 10 min)
-UNIFORMITY_CV_THRESHOLD = 0.15  # provisional, ver metrics-new-approach.md seccion 2.3 ("p. ej. CV < 0.15")
-UNIFORMITY_MIN_BURST_EVENTS = 5  # provisional, ver metrics-new-approach.md seccion 2.3 (">=5 eventos")
+A6_REFINEMENT_GAP_MS = 2 * 60_000  # provisional, ver docs/metrics-v2.md (A6: >2 min separa bloques)
+A7_READ_EDIT_WINDOW_MS = 5 * 60_000  # ver docs/metrics-v2.md (A7: 5 min, distinto del viejo metric 36 que usaba 10 min)
+UNIFORMITY_CV_THRESHOLD = 0.15  # provisional, ver docs/metrics-v2.md ("p. ej. CV < 0.15")
+UNIFORMITY_MIN_BURST_EVENTS = 5  # provisional, ver docs/metrics-v2.md (">=5 eventos")
 
-S3_WINDOW_MS = 10 * 60_000  # ver metrics-new-approach.md seccion 2.4 (S3: ventana de 10 minutos)
-AGENT_SUPPORT_HIGH_THRESHOLD = 50  # provisional: umbral de "soporte alto" para la matriz de interpretacion (seccion 5.5)
+S3_WINDOW_MS = 10 * 60_000  # ver docs/metrics-v2.md (S3: ventana de 10 minutos)
+AGENT_SUPPORT_HIGH_THRESHOLD = 50  # provisional: umbral de "soporte alto" para la matriz de interpretacion
 
-TEMPORAL_GAP_MINUTES = 15  # ver metrics-new-approach.md seccion 2.1/2.2 (T9/C5: pausas >=15 min)
+TEMPORAL_GAP_MINUTES = 15  # ver docs/metrics-v2.md (T9/C5: pausas >=15 min)
 
-TRACEABILITY_SUBORDINATION_THRESHOLD = 40  # ver metrics-new-approach.md seccion 6
-AUTHORSHIP_LOW_THRESHOLD = 40  # ver metrics-new-approach.md seccion 6
+TRACEABILITY_SUBORDINATION_THRESHOLD = 40  # ver docs/metrics-v2.md
+AUTHORSHIP_LOW_THRESHOLD = 40  # ver docs/metrics-v2.md
 
 ENGAGEMENT_SUBDIM_WEIGHTS = {
     "presencia": 0.20,
@@ -479,7 +479,7 @@ class SubmissionReviewServiceV2:
         # submission_review.py (v1) y que `atomicMetric` en el motor TS
         # equivalente `AgencyMetricsServiceV2.ts`. `scored` indica si el
         # atomo puntua el promedio de su indice/sub-dimension o si es solo
-        # contexto/flag (ver secciones 2.1-2.4 de metrics-new-approach.md).
+        # contexto/flag (ver docs/metrics-v2.md).
         return {
             "id": id,
             "name": name,
@@ -552,7 +552,7 @@ class SubmissionReviewServiceV2:
         if restorations > 0:
             flags.append(f"Hay {restorations} restauracion(es) automatica(s) del sistema")
         if protected_sequences:
-            flags.append(f"Hay {len(protected_sequences)} secuencia(s) sospechosa(s) en archivos protegidos")
+            flags.append(f"Hay {len(protected_sequences)} edicion(es) de archivos protegidos justo despues de abrirlos (revisar)")
         if temporal_gaps > 0:
             flags.append(f"Hay {temporal_gaps} discontinuidad(es) temporal(es) grande(s) (pausas >= 15 min)")
 
@@ -730,7 +730,7 @@ class SubmissionReviewServiceV2:
             top_size = max(top["lineCount"], top["changeCount"])
             flags.append(f"{c28} cambio(s) subito(s) de hasta {top_size} lineas en {top['file'] or 'archivo desconocido'} (revisar contexto)")
         if c33 > 0:
-            flags.append(f"Se crearon {c33} archivo(s) con nombre de variante o copia (revisar)")
+            flags.append(f"Se crearon {c33} archivo(s) con nombres como copy, backup, final o vN (revisar)")
         if c35 > 0:
             flags.append(f"Hay {c35} cambio(s) despues del cierre de una tarea")
         if temporal_gaps > 0:
@@ -747,8 +747,8 @@ class SubmissionReviewServiceV2:
 
     def _engagement_confidence(self, has_starts: bool, has_expected: bool) -> str:
         # Aproxima "proporcion de sub-dimensiones cuyas metricas son
-        # mayoritariamente direct" (seccion 5.2) con una tabla fija de
-        # fiabilidad por metrica (documentada aqui, no en el spec, que no
+        # mayoritariamente direct" con una tabla fija de
+        # fiabilidad por metrica (documentada aqui, porque la definicion no
         # detalla la fiabilidad metrica a metrica).
         block_reliabilities = {
             "presencia": ["estimated", "estimated", "direct"],  # C2, C3, C4
@@ -845,7 +845,7 @@ class SubmissionReviewServiceV2:
         return off_task, len(scoped)
 
     def _incremental_index_by_blocks(self, file_changes: list[dict]) -> float:
-        # C29 redefinido (seccion 2.2): agrega file_changed efectivos en
+        # C29 redefinido: agrega file_changed efectivos en
         # bloques de actividad continua separados por >=30s de inactividad,
         # y mide que proporcion de esos BLOQUES corresponde en conjunto a un
         # cambio pequeno (<=3 lineas acumuladas), en vez de mirar el evento
@@ -1010,7 +1010,7 @@ class SubmissionReviewServiceV2:
                     start_label = self._timestamp_label(burst_gaps[0][1]["time"])
                     end_label = self._timestamp_label(burst_gaps[-1][2]["time"])
                     flags.append(
-                        f"Ritmo de tecleo inusualmente regular en {file} entre {start_label} y {end_label}, revisar si es pegado fragmentado para simular tecleo"
+                        f"Ritmo de cambios muy uniforme en {file} entre {start_label} y {end_label} (revisar el contexto)"
                     )
         return flags
 
@@ -1158,7 +1158,7 @@ class SubmissionReviewServiceV2:
         return result
 
     # ------------------------------------------------------------------
-    # Matriz de interpretacion cruzada + resumen ejecutivo (secciones 5.5/6)
+    # Matriz de interpretacion cruzada + resumen ejecutivo
     # ------------------------------------------------------------------
     def _interpretation_flag(self, authorship_score: float, agent_support_score: float, has_agent_data: bool) -> str | None:
         if authorship_score >= AUTHORSHIP_LOW_THRESHOLD:
@@ -1166,13 +1166,13 @@ class SubmissionReviewServiceV2:
         if has_agent_data and agent_support_score >= AGENT_SUPPORT_HIGH_THRESHOLD:
             return (
                 f"Autoria baja ({authorship_score}) junto con Soporte de Agentes alto ({agent_support_score}): "
-                "los eventos de pegado detectados coinciden con interaccion de agente reciente -- sospecha de copia literal, revisar"
+                "las inserciones grandes coinciden con interaccion reciente con un agente; revisar esa conversacion"
             )
         support_label = str(agent_support_score) if has_agent_data else "sin datos"
         return (
             f"Autoria baja ({authorship_score}) junto con Soporte de Agentes bajo ({support_label}): "
-            "contenido llegado sin tecleo y sin registro de conversacion con el agente -- posible pegado de una fuente no registrada "
-            "(otro archivo, internet, IA externa), revisar igual"
+            "hay contenido insertado en bloques grandes y no hay registro de conversacion con un agente; "
+            "estos datos no permiten saber su origen"
         )
 
     def _summary(self, traceability: dict, engagement: dict, authorship: dict, agent_support: dict) -> dict:

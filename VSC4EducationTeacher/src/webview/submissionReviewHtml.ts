@@ -10,7 +10,7 @@ export interface SubmissionReviewModel {
   rubric?: Rubric;
   summaries: Record<string, unknown>[];
   agencyMetrics: StudentAgencyMetrics[];
-  /** Additive "v2" agency metrics engine (metrics-new-approach.md); optional so older cached models still type-check. */
+  /** Additive "v2" agency metrics engine (docs/metrics-v2.md); optional so older cached models still type-check. */
   agencyMetricsV2?: StudentAgencyMetricsV2[];
   integrity: Record<string, unknown>;
   externalIntegrity: Record<string, unknown>;

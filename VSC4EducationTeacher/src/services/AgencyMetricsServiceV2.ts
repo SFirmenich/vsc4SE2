@@ -12,17 +12,17 @@ import { Contribution } from "../types/Contribution";
 import { LearningEvent } from "../types/LearningEvent";
 
 /**
- * Second, independent agency-metrics engine ("v2"), implementing
- * .no_sync/metrics-future-work/metrics-new-approach.md end to end.
+ * Second, independent agency-metrics engine ("v2"). Its atoms, formulas and
+ * thresholds are documented in docs/metrics-v2.md.
  *
  * This file is autonomous on purpose: every formula it needs from the v1
  * engine (`AgencyMetricsService.ts`) is reimplemented locally instead of
  * imported, so v1 stays completely untouched and this file can evolve
- * independently. Where the spec annotates a metric with "(antes metric NN)"
+ * independently. Where a v2 atom reuses a v1 metric ("antes metric NN"),
  * the *code* of that v1 metric (not just its prose description) was used as
- * the source of truth, per the migration instructions.
+ * the source of truth.
  *
- * Output shape follows spec section 7: four independent indices
+ * Output shape: four independent indices
  * (Trazabilidad, Compromiso/Proceso, Autoria, Soporte de Agentes) plus a
  * derived executive summary. No signal is scored in more than one index.
  */
@@ -59,7 +59,7 @@ const ACTION_EVENTS = new Set([
 ]);
 
 const PROTECTED_PATTERNS = [
-  /^AGENTS\.md$/i,
+  /^(AGENTS|AGENTS\.override|CLAUDE)\.md$/i,
   /^\.vsc4education[\\/]/i,
   /(^|[\\/])agent[\\/]instructions\.md$/i,
   /(^|[\\/])(state|events|agent-interactions|agent-evidence|agent-evidence-state|current-task)\.jsonl?$/i,
@@ -70,37 +70,37 @@ const VARIANT_PATTERN = /(^|[._ -])(copy|copia|backup|old|v\d+|final|prueba|\d+)
 const TEST_PATTERN = /(^|[\\/])(tests?|__tests__)[\\/]|(\.test|\.spec)\.[^.\\/]+$|(^|[\\/])test_[^\\/]+\.py$/i;
 const TEST_TASK_PATTERN = /(test|prueba|testing|validacion|validation)/i;
 
-// --- Provisional fixed thresholds (Modo B fallback), documented in metrics-new-approach.md section 3 ---
-const TEMPORAL_GAP_MINUTES = 15; // T9 / C5 large-pause threshold (spec 2.1/2.2)
+// --- Provisional fixed thresholds (Modo B fallback), documented in docs/metrics-v2.md ---
+const TEMPORAL_GAP_MINUTES = 15; // T9 / C5 large-pause threshold
 const PROTECTED_EDIT_WINDOW_MS = 10 * 60 * 1000; // T8 window linking a protected-file open to a following edit
-const SMALL_EVENT_MAX_LINES = 2; // A1/A2/A3 "small event" boundary (spec 2.3, same order as A2's full-score bound)
-const PASTE_EVENT_ZERO_AT_LINES = 15; // A2 inverse band floor: falls to 0 at >=15 lines in one event (spec section 3)
-const TYPING_GAP_MIN_MS = 40; // A3 plausible human typing cadence lower bound (spec 2.3)
-const TYPING_GAP_MAX_MS = 2000; // A3 plausible human typing cadence upper bound (spec 2.3)
-const REGULAR_CADENCE_CV_THRESHOLD = 0.15; // uniformity flag: CV below this over a burst reads as suspiciously regular (spec 2.3, exact cutoff chosen here)
-const REGULAR_CADENCE_MIN_EVENTS = 5; // minimum consecutive small events considered a "burst" for the uniformity flag (spec 2.3)
+const SMALL_EVENT_MAX_LINES = 2; // A1/A2/A3 "small event" boundary (same order as A2's full-score bound)
+const PASTE_EVENT_ZERO_AT_LINES = 15; // A2 inverse band floor: falls to 0 at >=15 lines in one event
+const TYPING_GAP_MIN_MS = 40; // A3 plausible human typing cadence lower bound
+const TYPING_GAP_MAX_MS = 2000; // A3 plausible human typing cadence upper bound
+const REGULAR_CADENCE_CV_THRESHOLD = 0.15; // uniformity flag: CV below this over a burst marks a very uniform rhythm (exact cutoff chosen here)
+const REGULAR_CADENCE_MIN_EVENTS = 5; // minimum consecutive small events considered a "burst" for the uniformity flag
 const REFINEMENT_BLOCK_GAP_MINUTES = 2; // A6 refinement-pass boundary (same as v1 metric 40)
-const READ_EDIT_WINDOW_MS = 10 * 60 * 1000; // A7 window (matches v1 metric 36 code; spec prose says 5 min but v1's own implementation uses 10)
-const SUPPORT_COVERAGE_WINDOW_MS = 10 * 60 * 1000; // S3 "recent agent interaction" window (spec 2.4)
-const C2_C3_FULL_SCORE_MINUTES = 30; // C2/C3 default full-score minutes (spec section 3 table; C3 reuses C2's value by analogy)
-const C4_FULL_SCORE_RATIO = 1.0; // C4 default full-score ratio (spec section 3 table)
-const C6_BAND_LOW = 0.1; // C6 density band low bound (spec section 3 table)
-const C6_BAND_HIGH = 4; // C6 density band high bound (spec section 3 table)
-const C8_FULL_SCORE_VOLUME = 30; // C8 default full-score volume (spec section 3 table)
-const C9_FULL_SCORE_LINES = 30; // provisional: not listed in spec's table, reuses C8's order of magnitude
-const C10_FULL_SCORE_LINES = 20; // C10 default full-score unique lines (spec section 3 table)
-const C11_FULL_SCORE_DISPERSION = 40; // provisional: not listed in spec's table
+const READ_EDIT_WINDOW_MS = 10 * 60 * 1000; // A7 window (matches the code of v1 metric 36, which uses 10 min; PY uses 5 min)
+const SUPPORT_COVERAGE_WINDOW_MS = 10 * 60 * 1000; // S3 "recent agent interaction" window
+const C2_C3_FULL_SCORE_MINUTES = 30; // C2/C3 default full-score minutes (C3 reuses C2's value by analogy)
+const C4_FULL_SCORE_RATIO = 1.0; // C4 default full-score ratio
+const C6_BAND_LOW = 0.1; // C6 density band low bound
+const C6_BAND_HIGH = 4; // C6 density band high bound
+const C8_FULL_SCORE_VOLUME = 30; // C8 default full-score volume
+const C9_FULL_SCORE_LINES = 30; // provisional: reuses C8's order of magnitude
+const C10_FULL_SCORE_LINES = 20; // C10 default full-score unique lines
+const C11_FULL_SCORE_DISPERSION = 40; // provisional
 const C14_FULL_SCORE_ZONES = 4; // provisional: reused from v1's own normalization of the same underlying metric (metric 42)
 const C16_FULL_SCORE_SAVES = 3; // provisional: reused from v1's own normalization of the same underlying metric (metric 18)
 const C17_BAND_LOW = 0.5; // provisional: reused from v1's own normalization of the same underlying metric (metric 19)
 const C17_BAND_HIGH = 8;
-const C18_C19_ZERO_AT_MINUTES = 60; // provisional latency cutoff for first change/save (not in spec's table)
+const C18_C19_ZERO_AT_MINUTES = 60; // provisional latency cutoff for first change/save
 const C26_C27_FULL_SCORE = 3; // provisional: reused from v1's own normalization of the same underlying metrics (metric 43/44)
-const AUTHORSHIP_HIGH_CONFIDENCE_EVENTS = 30; // spec section 5.3
-const AUTHORSHIP_MEDIUM_CONFIDENCE_EVENTS = 10; // spec section 5.3
-const AUTHORSHIP_HIGH_CONFIDENCE_FILES = 2; // spec section 5.3
-const AGENT_SUPPORT_HIGH_THRESHOLD = 50; // provisional "Soporte alto" cutoff used by the interpretation matrix (spec 5.5/6)
-const AGENT_SUPPORT_RICH_INTERACTIONS = 10; // provisional cutoff for agentSupport confidence "alta" (spec 5.4 only defines the zero case)
+const AUTHORSHIP_HIGH_CONFIDENCE_EVENTS = 30; // Authorship confidence threshold
+const AUTHORSHIP_MEDIUM_CONFIDENCE_EVENTS = 10; // Authorship confidence threshold
+const AUTHORSHIP_HIGH_CONFIDENCE_FILES = 2; // Authorship confidence threshold
+const AGENT_SUPPORT_HIGH_THRESHOLD = 50; // provisional "Soporte alto" cutoff used by the interpretation matrix
+const AGENT_SUPPORT_RICH_INTERACTIONS = 10; // provisional cutoff for agentSupport confidence "alta"
 
 export class AgencyMetricsServiceV2 {
   calculate(contribution: Contribution, manifest: ActivityManifest): StudentAgencyMetricsV2 {
@@ -144,7 +144,7 @@ export class AgencyMetricsServiceV2 {
   }
 
   // ---------------------------------------------------------------------
-  // Trazabilidad (T1-T9) - spec section 2.1 / 5.1
+  // Trazabilidad (T1-T9)
   // ---------------------------------------------------------------------
   private computeTraceability(
     events: EventView[],
@@ -189,7 +189,7 @@ export class AgencyMetricsServiceV2 {
       this.atomicMetric("T5", "Secuencia ordenada change->save->finish->export", T5, "%", "Proporcion de los 4 hitos detectados en orden temporal valido.", "Una secuencia ordenada (cambio, guardado, cierre, envio) sugiere control del proceso; que falte o se desordene algun hito no acusa nada por si solo, pero resta continuidad narrativa al log.", "estimated", true),
       this.atomicMetric("T6", "Cambios tras el ultimo envio", changesAfterExport, undefined, "Cambios, guardados o creaciones posteriores al ultimo submission_exported.", "Puede indicar que la version final del workspace no coincide con lo efectivamente entregado; revisar si el envio quedo desactualizado.", "estimated", false),
       this.atomicMetric("T7", "Restauraciones automaticas del sistema", restored, undefined, "count(agents_file_restored).", "Valores altos sugieren conflicto con archivos gestionados o con las reglas del entorno, no necesariamente mala fe.", "direct", false),
-      this.atomicMetric("T8", "Secuencias sospechosas en archivos protegidos", protectedSequences.length, undefined, "Apertura de archivo protegido seguida de cambio/guardado/creacion/borrado.", "Apertura de un archivo protegido seguida de cambio o guardado en una ventana sospechosa; es un indicador para revisar, nunca una acusacion automatica.", "estimated", false),
+      this.atomicMetric("T8", "Ediciones de archivos protegidos justo despues de abrirlos", protectedSequences.length, undefined, "Apertura de archivo protegido seguida de cambio/guardado/creacion/borrado.", "Apertura de un archivo protegido seguida de cambio o guardado en una ventana corta; es un indicador para revisar, nunca una acusacion automatica.", "estimated", false),
       this.atomicMetric("T9", "Discontinuidades temporales grandes", temporalGaps, undefined, `Pausas >= ${TEMPORAL_GAP_MINUTES} min entre eventos no-heartbeat.`, "Ayuda a no sobreinterpretar silencios en el log; aqui solo actua como modificador de cobertura y confianza, nunca resta puntos al indice.", "direct", false)
     ];
 
@@ -198,14 +198,14 @@ export class AgencyMetricsServiceV2 {
     const flags: string[] = [];
     if (changesAfterExport > 0) flags.push(`Hay ${changesAfterExport} cambio(s) despues del ultimo envio`);
     if (restored > 0) flags.push(`Hay ${restored} restauracion(es) automatica(s) del sistema en archivos gestionados`);
-    if (protectedSequences.length > 0) flags.push(`Hay ${protectedSequences.length} secuencia(s) sospechosa(s) de edicion en archivos protegidos`);
+    if (protectedSequences.length > 0) flags.push(`Hay ${protectedSequences.length} edicion(es) de archivos protegidos justo despues de abrirlos (revisar)`);
     if (temporalGaps > 0) flags.push(`Hay ${temporalGaps} discontinuidad(es) temporal(es) grande(s) (pausas >= ${TEMPORAL_GAP_MINUTES} min)`);
 
     let confidence: AgencyConfidenceV2;
     if (taskStarts.length === 0 || exports.length === 0) {
       confidence = "limitada";
     } else if (T4 === 100 && T3 === 100) {
-      // T9 acts only as a coverage/confidence modifier, never subtracts points (spec section 2.1).
+      // T9 acts only as a coverage/confidence modifier, never subtracts points.
       confidence = temporalGaps > 0 ? "media" : "alta";
     } else {
       confidence = "media";
@@ -215,7 +215,7 @@ export class AgencyMetricsServiceV2 {
   }
 
   // ---------------------------------------------------------------------
-  // Compromiso / Proceso (C1-C35) - spec section 2.2 / 4 / 5.2
+  // Compromiso / Proceso (C1-C35)
   // ---------------------------------------------------------------------
   private computeEngagement(
     events: EventView[],
@@ -276,7 +276,7 @@ export class AgencyMetricsServiceV2 {
     const changesAfterFinish = this.changesAfterTaskFinish(fileChanges, taskFinishes);
     const pauseInfo = this.pauseSummary(activePauses);
 
-    // --- Presencia: only C2/C3/C4 score the sub-dimension; C1/C5 are informative (spec section 8 worked example) ---
+    // --- Presencia: only C2/C3/C4 score the sub-dimension; C1/C5 are informative ---
     const C1 = this.round(sessionMinutes);
     const C2 = this.round(this.capScore(this.sum(taskDurations.map((task) => task.minutes)), C2_C3_FULL_SCORE_MINUTES));
     const C3 = this.round(this.capScore(observableMinutes, C2_C3_FULL_SCORE_MINUTES));
@@ -306,7 +306,7 @@ export class AgencyMetricsServiceV2 {
     const C21 = this.percent(actionsByTaskCount, actions.length);
     const C22 = this.round(this.clamp(100 - this.percent(offTask.offTask, offTask.total), 0, 100));
 
-    // --- Envio: descriptive only, NOT part of the weighted average (section 4's weight table sums to 100% without it) ---
+    // --- Envio: descriptive only, NOT part of the weighted average (the weights sum to 100% without it) ---
     const C23 = this.round(this.bandScore(lastChangeExportLatency, 1, 60));
     const C24 = activityBetweenExports;
     const C25 = exportsAll.length;
@@ -368,7 +368,7 @@ export class AgencyMetricsServiceV2 {
       this.atomicMetric("C30", "Ritmo de edicion por ventanas de 1 min", C30, "cambios/min", "Promedio de file_changed agrupados en ventanas de 1 minuto.", "Picos breves e intensos de edicion merecen revision de contexto; por si solos son solo descriptivos.", "estimated", false),
       this.atomicMetric("C31", "Pausas entre acciones activas", C31, undefined, `Mediana ${pauseInfo.median} min, p90 ${pauseInfo.p90} min, ${pauseInfo.over5} pausa(s) > 5 min.`, "Las pausas pueden deberse a lectura, consulta externa, bloqueo o trabajo fuera del editor; es descriptivo, no penaliza.", "direct", false),
       this.atomicMetric("C32", "Archivos creados", C32, undefined, "count(file_created).", "Crear archivos puede indicar exploracion, estructuracion del proyecto o pruebas alternativas; es neutro por si solo.", "direct", false),
-      this.atomicMetric("C33", "Variantes/copias creadas", C33, undefined, "file_created con nombres tipo copy/backup/v2.", "Puede senalar exploracion o inseguridad segun el volumen y el contexto; un nombre de variante no es en si mismo un problema.", "estimated", false),
+      this.atomicMetric("C33", "Archivos con nombre de version alternativa", C33, undefined, "file_created con nombres tipo copy/backup/v2.", "Puede senalar exploracion o inseguridad segun el volumen y el contexto; un nombre de variante no es en si mismo un problema.", "estimated", false),
       this.atomicMetric("C34", "Archivos eliminados", C34, undefined, "count(file_deleted).", "Puede reflejar limpieza o descarte de trabajo; conviene revisar si afecta a archivos protegidos.", "direct", false),
       this.atomicMetric("C35", "Cambios tras cierre de tarea", C35, undefined, "file_changed posteriores a task_finished/completed de la misma tarea.", "Puede indicar una revision legitima posterior o un desajuste en el flujo de cierre de la tarea.", "estimated", false)
     ];
@@ -380,7 +380,7 @@ export class AgencyMetricsServiceV2 {
       const when = change.time ? ` (${new Date(change.time).toISOString()})` : "";
       flags.push(`Cambio subito de ${size} lineas en ${change.file ?? "archivo desconocido"}${when} (revisar contexto)`);
     });
-    if (variantFiles.length > 0) flags.push(`Se crearon ${variantFiles.length} archivo(s) con nombre de variante/copia`);
+    if (variantFiles.length > 0) flags.push(`Se crearon ${variantFiles.length} archivo(s) con nombres como copy, backup, final o vN (revisar)`);
     if (changesAfterFinish > 0) flags.push(`Hay ${changesAfterFinish} cambio(s) despues del cierre de la tarea (puede ser revision legitima)`);
     if (temporalGaps > 0) flags.push(`Hay ${temporalGaps} discontinuidad(es) temporal(es) (pausas >= ${TEMPORAL_GAP_MINUTES} min) - nota de cobertura, no penaliza`);
 
@@ -424,7 +424,7 @@ export class AgencyMetricsServiceV2 {
   }
 
   // ---------------------------------------------------------------------
-  // Autoria (A1-A10) - spec section 2.3 / 5.3 (new logic, no v1 equivalent for A1-A4)
+  // Autoria (A1-A10) (new logic, no v1 equivalent for A1-A4)
   // ---------------------------------------------------------------------
   private computeAuthorship(workFileEvents: EventView[]): AgencyIndexV2 {
     const changes = this.byType(workFileEvents, "file_changed");
@@ -460,7 +460,7 @@ export class AgencyMetricsServiceV2 {
         if (window.every((gap) => gap > 0) && cv < REGULAR_CADENCE_CV_THRESHOLD) {
           const startTime = new Date(ordered[start].time).toISOString();
           const endTime = new Date(ordered[start + REGULAR_CADENCE_MIN_EVENTS - 1].time).toISOString();
-          burstFlags.push(`Ritmo de tecleo inusualmente regular en ${file} entre ${startTime} y ${endTime}, revisar si es pegado fragmentado para simular tecleo`);
+          burstFlags.push(`Ritmo de cambios muy uniforme en ${file} entre ${startTime} y ${endTime} (revisar el contexto)`);
           break;
         }
       }
@@ -545,7 +545,7 @@ export class AgencyMetricsServiceV2 {
   }
 
   // ---------------------------------------------------------------------
-  // Soporte de Agentes (S1-S4) - spec section 2.4 / 5.4 (new logic, uses agentInteractions)
+  // Soporte de Agentes (S1-S4) (new logic, uses agentInteractions)
   // ---------------------------------------------------------------------
   private computeAgentSupport(contribution: Contribution, workFileEvents: EventView[]): AgencyIndexV2 {
     const interactions = contribution.agentInteractions.map((interaction) => this.interactionView(interaction));
@@ -591,7 +591,7 @@ export class AgencyMetricsServiceV2 {
       this.atomicMetric("S1", "Ratio de iniciativa en la conversacion", S1, "%", `Caracteres del alumno frente al total de la conversacion, promediado sobre ${byTask.size} grupo(s) por tarea.`, "Un alumno que solo escribe 'hazlo' tiene un ratio bajo; uno que explica, pregunta y corrige tiene un ratio alto. Mide participacion real en la conversacion, no solo el numero de mensajes.", "estimated", true),
       this.atomicMetric("S2", "Latencia sugerencia -> cambio (mediana, contexto)", S2Median, "min", `Mediana sobre ${latencies.length} par(es) mensaje del agente -> siguiente file_changed de la misma tarea. Interpretar junto con A2.`, "Se interpreta siempre junto con Autoria (A2 en particular): una latencia casi nula junto con un evento de pegado grande es la combinacion que mas debe llamar la atencion. Es solo contexto, no entra en el promedio de Soporte.", "estimated", false),
       this.atomicMetric("S3", "Cobertura de apoyo IA en los cambios", S3, "%", `${withSupport.length}/${fileChanges.length} file_changed con interaccion de agente en los ${SUPPORT_COVERAGE_WINDOW_MS / 60_000} min previos (misma tarea).`, "Un valor alto indica que buena parte de los cambios ocurrieron poco despues de una interaccion con el agente; nunca interpretar en solitario, cruzar siempre con Autoria (ver la matriz de interpretacion).", "estimated", true)
-      // S4 (similitud de texto agente <-> resultado final) is spec's fase-2 signal; deliberately not computed here.
+      // S4 (similitud de texto agente <-> resultado final) is a planned signal; deliberately not computed here.
     ];
 
     const flags: string[] = [];
@@ -617,9 +617,9 @@ export class AgencyMetricsServiceV2 {
     if (authorship.score >= 40) return null;
     const supportHigh = agentSupport.confidence !== "limitada" && agentSupport.score >= AGENT_SUPPORT_HIGH_THRESHOLD;
     if (supportHigh) {
-      return `Autoria baja (${authorship.score}) junto con Soporte de Agentes alto (${agentSupport.score}): los eventos de pegado detectados coinciden con interaccion de agente reciente -- sospecha de copia literal, revisar`;
+      return `Autoria baja (${authorship.score}) junto con Soporte de Agentes alto (${agentSupport.score}): las inserciones grandes coinciden con interaccion reciente con un agente; revisar esa conversacion`;
     }
-    return `Autoria baja (${authorship.score}) junto con Soporte de Agentes bajo o sin datos (${agentSupport.score}): contenido llegado sin tecleo y sin registro de conversacion con el agente -- posible pegado de una fuente no registrada (otro archivo, internet, IA externa), revisar igual`;
+    return `Autoria baja (${authorship.score}) junto con Soporte de Agentes bajo o sin datos (${agentSupport.score}): hay contenido insertado en bloques grandes y no hay registro de conversacion con un agente; estos datos no permiten saber su origen`;
   }
 
   private computeSummary(

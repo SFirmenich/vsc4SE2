@@ -505,7 +505,7 @@ Expected result:
 - Inspect contribution events, local hash-chain status, and any receipt-related event data.
 - Explain whether the available evidence is internally consistent.
 - Distinguish local consistency from external server receipt coverage.
-- List missing, malformed, or suspicious evidence as review questions rather than final conclusions.`;
+- List missing, malformed, or inconsistent evidence as review questions rather than final conclusions.`;
       case "compareWithReferenceSolution":
         return `${baseContext}
 

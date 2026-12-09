@@ -83,6 +83,8 @@ The full academic package is preserved inside `.vsc4education/`:
 ```text
 student-project/
 |-- AGENTS.md
+|-- AGENTS.override.md
+|-- CLAUDE.md
 |-- src/
 |-- package.json
 `-- .vsc4education/
@@ -109,10 +111,13 @@ student-project/
 `manifest.json`, `theory`, `tasks`, and `agent` are not copied directly to the
 workspace root.
 
-`AGENTS.md` is an exact copy of the canonical instructions stored in
-`agent/instructions.master.md`. The extension restores both `AGENTS.md` and
-`agent/instructions.md` if they are modified or deleted while the extension is
-active.
+`AGENTS.md` is generated from the canonical instructions stored in
+`agent/instructions.master.md`. Since Student 0.0.12 the extension also writes
+`AGENTS.override.md` and `CLAUDE.md`: Codex reads `AGENTS.override.md` instead of `AGENTS.md`, so it receives an
+identical copy, and Claude Code ignores `AGENTS.md` when a `CLAUDE.md` exists,
+so `CLAUDE.md` imports it with `@AGENTS.md`.
+The extension restores the three root files and `agent/instructions.md` if they
+are modified or deleted while the extension is active.
 
 The extension appends the technical contract required to record agent
 interactions in JSONL format.
