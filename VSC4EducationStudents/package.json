@@ -77,11 +77,6 @@
           "default": true,
           "description": "%configuration.enableGitIntegration%"
         },
-        "learningActivity.trackTextChanges": {
-          "type": "boolean",
-          "default": true,
-          "description": "%configuration.trackTextChanges%"
-        },
         "learningActivity.trackTerminalOpen": {
           "type": "boolean",
           "default": true,

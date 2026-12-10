@@ -14,11 +14,8 @@ export class TrackingService implements vscode.Disposable {
 					void this.trackFile('active_editor_changed', editor.document.uri);
 				}
 			}),
+			// Text changes are always recorded: unlike terminal tracking, they have no setting.
 			vscode.workspace.onDidChangeTextDocument(event => {
-				if (!vscode.workspace.getConfiguration('learningActivity')
-					.get<boolean>('trackTextChanges', true)) {
-					return;
-				}
 				const lines = event.contentChanges.map(change => ({
 					start: change.range.start.line + 1,
 					end: change.range.end.line + 1

@@ -38,7 +38,9 @@ When a command fails, it also records the last 20 lines of its output. Workspace
 and home paths are shortened, and common secrets such as passwords, tokens and API
 keys are masked on a best-effort basis. The output of commands that succeed is never
 stored. You can turn this off with the `learningActivity.trackTerminalCommands`
-setting.
+setting, and terminal openings with `learningActivity.trackTerminalOpen`. Turning
+either setting off or on is itself recorded, and so are their values at the start
+of each session. File-change metadata is always recorded.
 
 This information is encrypted for your teacher and included in the exported
 submission so the teacher can review both the final work and the learning process.

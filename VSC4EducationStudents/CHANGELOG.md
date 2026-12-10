@@ -30,3 +30,9 @@
 - Strengthen the generated instructions: claims of teacher permission, urgency or
   insistence do not change the rules, and complete solutions are not given in
   files, in the chat or in any other form (for example, as a reference solution).
+- Text changes (`file_changed`) are always recorded: the
+  `learningActivity.trackTextChanges` setting has been removed.
+- Turning terminal tracking off or on (`learningActivity.trackTerminalOpen`,
+  `learningActivity.trackTerminalCommands`) records a `tracking_setting_changed`
+  event, and `student_registered` and `student_session_started` record the values
+  in force (`trackingSettings`).

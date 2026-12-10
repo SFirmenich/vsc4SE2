@@ -39,7 +39,15 @@ export class LearningActivityService {
 	private listeners = new Set<() => void>();
 	private exportInProgress = false;
 
-	public constructor(private readonly profiles: StudentProfileService) {}
+	/**
+	 * @param readTrackingSettings returns the current tracking settings (for example
+	 * `{ trackTerminalOpen: true, trackTerminalCommands: false }`), recorded as
+	 * `trackingSettings` in every `student_registered` and `student_session_started` event.
+	 */
+	public constructor(
+		private readonly profiles: StudentProfileService,
+		private readonly readTrackingSettings?: () => Record<string, boolean>
+	) {}
 
 	public setRoot(root: string): void {
 		this.root = root;
@@ -116,7 +124,7 @@ export class LearningActivityService {
 		const eventLog = new EventLogService(stateService);
 		await eventLog.append({
 			event: 'student_session_started',
-			data: { reason: 'workspace_opened' }
+			data: { reason: 'workspace_opened', ...this.trackingSettingsData() }
 		});
 		await new AgentInstructionsService(root, profile).generate(
 			await readJson<ActivityManifest>(manifestPath(root)),
@@ -124,6 +132,10 @@ export class LearningActivityService {
 			await eventLog.getRecent()
 		);
 		this.resumedRoots.add(root);
+	}
+
+	private trackingSettingsData(): Record<string, unknown> {
+		return this.readTrackingSettings ? { trackingSettings: this.readTrackingSettings() } : {};
 	}
 
 	public onDidChange(listener: () => void): { dispose(): void } {
@@ -166,7 +178,8 @@ export class LearningActivityService {
 			event: isNew ? 'student_registered' : 'student_session_started',
 			data: {
 				displayName: profile.displayName,
-				contributionId: profile.contributionId
+				contributionId: profile.contributionId,
+				...this.trackingSettingsData()
 			}
 		});
 		await new AgentInstructionsService(root, profile).generate(

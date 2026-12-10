@@ -56,6 +56,7 @@ event-based metrics.
 - `event_server_receipt`
 - `agents_file_restored` (`file`: `AGENTS.md`; from Student 0.0.12 also
   `AGENTS.override.md` or `CLAUDE.md`, one event per restored file)
+- `tracking_setting_changed` (Student 0.0.12 and later; see Tracking Settings)
 - `foreign_contribution_modified`
 
 Before export, `submission_exported` is appended to the log and then the final
@@ -117,6 +118,45 @@ example `cmd.exe`, or when `terminal.integrated.shellIntegration.enabled` is
 off), in terminals outside VS Code, or when another extension runs a program
 without a terminal. Input typed into a running program, such as an interactive
 Python session, is not recorded command by command.
+
+## Tracking Settings
+
+From Student 0.0.12, text-change tracking (`file_changed`) has no setting and
+cannot be turned off; Student 0.0.11 and earlier had a
+`learningActivity.trackTextChanges` setting. Students can still turn off
+terminal tracking with two settings, both enabled by default:
+
+- `learningActivity.trackTerminalOpen`: `terminal_opened` events;
+- `learningActivity.trackTerminalCommands`: `terminal_shell_integration_activated`,
+  `terminal_command_started` and `terminal_command_finished` events.
+
+Turning either setting off or on while an activity workspace is open records a
+`tracking_setting_changed` event with the effective value:
+
+```json
+{
+  "event": "tracking_setting_changed",
+  "data": { "setting": "trackTerminalCommands", "enabled": false }
+}
+```
+
+Every `student_registered` and `student_session_started` event also records the
+values in force at that moment, so a change made while the extension was not
+running shows up at the next session start:
+
+```json
+{
+  "event": "student_session_started",
+  "data": {
+    "reason": "workspace_opened",
+    "trackingSettings": { "trackTerminalOpen": true, "trackTerminalCommands": false }
+  }
+}
+```
+
+The field is absent in events recorded by Student 0.0.11 and earlier. Like any
+other event, these records are written by the student's extension on the
+student's machine, so they are subject to the same limits as the rest of the log.
 
 ## Repository Event Receipts
 

@@ -15,6 +15,7 @@ import { HeartbeatService } from './services/HeartbeatService';
 import { LearningActivityService } from './services/LearningActivityService';
 import { TerminalCommandTracker } from './services/TerminalCommandTracker';
 import { TrackingService } from './services/TrackingService';
+import { TrackingSettingsService, readTerminalTrackingSettings } from './services/TrackingSettingsService';
 import { StudentProfileService } from './services/StudentProfileService';
 import { ZipService } from './services/ZipService';
 
@@ -22,7 +23,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 	const zipService = new ZipService();
 	const loader = new ActivityLoader(zipService);
 	const profileService = new StudentProfileService(context.workspaceState);
-	const activityService = new LearningActivityService(profileService);
+	const activityService = new LearningActivityService(profileService, () => readTerminalTrackingSettings());
 	const agentEvidenceService = new AgentEvidenceService(activityService);
 
 	context.subscriptions.push(
@@ -49,11 +50,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 		isEnabled: () => vscode.workspace.getConfiguration('learningActivity')
 			.get<boolean>('trackTerminalCommands', true)
 	});
+	const trackingSettingsService = new TrackingSettingsService({
+		append: (event, data) => activityService.appendEvent(event, data)
+	});
 	const heartbeatService = new HeartbeatService(activityService);
 	const agentInstructionsGuard = new AgentInstructionsGuardService(activityService);
 	context.subscriptions.push(
 		trackingService,
 		terminalCommandTracker,
+		trackingSettingsService,
 		heartbeatService,
 		agentEvidenceService,
 		agentInstructionsGuard,

@@ -163,6 +163,7 @@ Events record actions such as:
 - task finished;
 - submission exported;
 - `AGENTS.md`, `AGENTS.override.md` or `CLAUDE.md` restored;
+- terminal tracking turned off or on in the settings;
 - modification detected in another contribution.
 
 Each event is stored as one encrypted JSON line and participates in a hash
@@ -179,6 +180,12 @@ its output. Paths are shortened and common secrets are masked on a best-effort
 basis; the output of successful commands is never stored. The setting
 `learningActivity.trackTerminalCommands` turns this off. See `events.md` for the
 fields and limits.
+
+Text changes are always recorded: from Student 0.0.12 they have no setting.
+Terminal tracking can be turned off (`learningActivity.trackTerminalOpen` and
+`learningActivity.trackTerminalCommands`), but each change is recorded as a
+`tracking_setting_changed` event, and the values in force are recorded at every
+session start.
 
 ## Git
 

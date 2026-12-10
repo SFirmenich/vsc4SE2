@@ -176,6 +176,8 @@ Important event families include:
 - student registration events
 - task start and finish events
 - file/editor/terminal tracking events
+- tracking setting change events (`tracking_setting_changed`, and the
+  `trackingSettings` field of registration and session start events)
 - heartbeat events
 - submission export events
 - agent instruction restoration events
