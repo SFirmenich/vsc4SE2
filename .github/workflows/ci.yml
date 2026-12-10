@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  teacher:
+    name: Teacher extension (lint and tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: VSC4EducationTeacher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: VSC4EducationTeacher/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+  student:
+    name: Student extension (type-check, lint and build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: VSC4EducationStudents
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: VSC4EducationStudents/package-lock.json
+      - run: npm ci
+      # check-types + lint + esbuild bundle
+      - run: npm run compile
+      # compiles the test sources; the tests themselves need a VS Code instance (npm test, run locally)
+      - run: npm run compile-tests
+
+  repository:
+    name: Repository backend (Django tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: VSC4EducationRepository/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: VSC4EducationRepository/backend/requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - run: python manage.py test

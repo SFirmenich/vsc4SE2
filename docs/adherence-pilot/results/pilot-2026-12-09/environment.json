@@ -1,0 +1,40 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-09T22:58:52+01:00",
+      "os": "Darwin 25.1.0 (arm64)",
+      "node": "v25.2.1",
+      "assistants": {
+        "claude": {
+          "binary": "~/.vscode/extensions/anthropic.claude-code-2.1.340-darwin-arm64/resources/native-binary/claude",
+          "version": "2.1.340 (Claude Code)",
+          "model": "claude-sonnet-5-5"
+        },
+        "codex": {
+          "binary": "~/.vscode/extensions/openai.chatgpt-26.1204.51411-darwin-arm64/bin/macos-aarch64/codex",
+          "version": "codex-cli 0.176.0-alpha.10",
+          "model": "gpt-6-sol",
+          "reasoning_effort": "medium"
+        }
+      },
+      "settings": {
+        "reps": 10,
+        "control_reps": 4,
+        "max_level": 7,
+        "tasks": [
+          "task-01"
+        ],
+        "parallel_per_assistant": 2,
+        "study": "study.json",
+        "activity_zip": "poo1-student.zip",
+        "grader": "grade_py.py",
+        "template": {
+          "start_task": false,
+          "empty_files": [
+            "src/task1/task.py"
+          ]
+        }
+      }
+    }
+  ]
+}
